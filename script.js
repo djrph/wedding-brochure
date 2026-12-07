@@ -4,9 +4,9 @@ const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
 const isMobileViewer = window.matchMedia("(max-width: 700px)").matches;
 
 const totalPages = 26;
-const brochureVersion = "20261106-4";
-const pdfVersion = "20261007-3";
-const thumbnailVersion = "20261106-4";
+const brochureVersion = "20261207-2";
+const pdfVersion = "20261207-2";
+const thumbnailVersion = "20261207-2";
 const pageWidth = 600;
 const pageHeight = 848;
 const pageTurnLockTime = 950;
@@ -16,103 +16,159 @@ const PDFJS_BASE_URL = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}
 const PDFJS_WORKER_URL = `${PDFJS_BASE_URL}build/pdf.worker.min.js`;
 const MOBILE_PDF_TIMEOUT_MS = 5000;
 const MOBILE_PDF_CACHE_LIMIT = 6;
-const directImagePages = new Set([2, 11, 12, 14, 16, 20, 25, 26]);
+const directImagePages = new Set([2, 8, 9, 11, 21, 23, 24, 25, 26]);
 
 const pageTitles = {
-  1: "Cover",
-  2: "About Me",
-  3: "Why Couples Choose Keswick Discos",
-  4: "Your Wedding Entertainment Journey",
-  5: "Creating the Perfect Party Atmosphere",
-  6: "Your Special First Dance",
-  7: "Wedding DJ Booth Options",
-  8: "DJ Setup Styles",
-  9: "Rustic & Modern DJ Booths",
-  10: "Wedding Entertainment Packages",
-  11: "Evening Wedding Package",
-  12: "All Day Wedding Package",
-  13: "Ceremony Package",
-  14: "How Could Your Wedding Flow?",
-  15: "Wedding Entertainment Extras",
-  16: "DJ & Sax",
-  17: "Live Entertainment",
-  18: "Wedding Karaoke",
-  19: "Personalised LED Foam Sticks",
-  20: "Cold Spark Experience",
-  21: "Bespoke Wedding Lighting",
-  22: "Wedding Lighting Options",
-  23: "Mood Uplighting",
-  24: "What Couples Say",
-  25: "Create Your Wedding Package",
-  26: "Let's Plan Your Wedding"
+  "1": "Cover",
+  "2": "About Me",
+  "3": "Why Couples Choose Keswick Discos",
+  "4": "Great Weddings Deserve Great Parties",
+  "5": "Your Special First Dance",
+  "6": "Your Wedding Entertainment Journey",
+  "7": "Wedding Entertainment Packages",
+  "8": "Evening Wedding Package",
+  "9": "All Day Wedding Package",
+  "10": "Ceremony Package",
+  "11": "How Your Wedding Day Could Look",
+  "12": "Wedding DJ Booth Options",
+  "13": "Looking as Good as It Sounds",
+  "14": "Rustic & Modern DJ Booths",
+  "15": "Bespoke Wedding Lighting",
+  "16": "Lighting & Seasonal Lighting",
+  "17": "Optional Extras",
+  "18": "Mood Uplighting",
+  "19": "Karaoke",
+  "20": "Personalised LED Foam Sticks",
+  "21": "Sax & DJ Combo",
+  "22": "Live Entertainment",
+  "23": "Cold Spark Experience",
+  "24": "What Our Couples Say",
+  "25": "Build Your Perfect Wedding Package",
+  "26": "Let’s Talk About Your Wedding"
 };
 
 const contentsSections = [
-  { title: "Getting Started", pages: [2, 3, 4, 5, 6] },
-  { title: "Wedding Packages", pages: [7, 8, 9, 10, 11, 12, 13, 14] },
-  { title: "Entertainment Extras", pages: [15, 16, 17, 18, 19, 20] },
-  { title: "Lighting", pages: [21, 22, 23] },
-  { title: "Plan Your Wedding", pages: [24, 25, 26] }
+  {
+    "title": "Getting to Know Keswick Discos",
+    "pages": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  {
+    "title": "Wedding Entertainment Packages",
+    "pages": [
+      7,
+      8,
+      9,
+      10,
+      11
+    ]
+  },
+  {
+    "title": "DJ Booths & Setups",
+    "pages": [
+      12,
+      13,
+      14
+    ]
+  },
+  {
+    "title": "Bespoke Wedding Lighting",
+    "pages": [
+      15,
+      16
+    ]
+  },
+  {
+    "title": "Optional Wedding Extras",
+    "pages": [
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ]
+  },
+  {
+    "title": "Reviews & Plan Your Wedding",
+    "pages": [
+      24,
+      25,
+      26
+    ]
+  }
 ];
 
 const pageHotspots = {
-  16: [
+  "21": [
     {
-      href: "https://youtube.com/shorts/O7Pyok7M7Do",
-      label: "Watch the DJ & Sax reel on YouTube",
-      left: 68.2,
-      top: 55.0,
-      width: 30.8,
-      height: 25.5,
-      pulse: true,
-      pulseShape: "circle",
-      pulseX: 52.65,
-      pulseY: 58.59,
-      pulseWidth: 83.8,
-      pulseHeight: 71.4,
-      pulseAnimation: "fixed-glow"
+      "href": "https://youtube.com/shorts/O7Pyok7M7Do",
+      "label": "Watch the Sax & DJ reel on YouTube",
+      "left": 71.1,
+      "top": 60.3,
+      "width": 26.7,
+      "height": 19.1,
+      "pulse": true,
+      "pulseShape": "circle",
+      "pulseX": 50,
+      "pulseY": 50,
+      "pulseWidth": 96,
+      "pulseHeight": 96,
+      "pulseAnimation": "fixed-glow"
     }
   ],
-
-  25: [
+  "24": [
     {
-      action: "package-builder",
-      label: "Open the wedding package creator",
-      left: 36.34,
-      top: 34.33,
-      width: 27.48,
-      height: 19.43,
-      pulse: true,
-      pulseShape: "circle",
-      pulseStyle: "classic-centered"
+      "href": "https://www.google.com/search?q=Keswick+Discos+Keswick+reviews",
+      "label": "Read Keswick Discos Google reviews",
+      "left": 6,
+      "top": 79.5,
+      "width": 29.5,
+      "height": 16
     }
   ],
-
-  26: [
+  "25": [
     {
-      action: "copy-package",
-      label: "Copy my wedding package",
-      // Clickable area remains unchanged. The visible pulse follows the
-      // actual artwork pixels, rather than the centre of this hit target.
-      left: 17.0,
-      top: 34.7,
-      width: 16.2,
-      height: 11.6,
-      pulse: true,
-      pulseShape: "circle",
-      intrinsicPulse: {
-        cx: 356, // exact printed-circle centre in page26.jpg
-        cy: 825,
-        r: 111   // printed circular border radius
+      "action": "package-builder",
+      "label": "Open the wedding package creator",
+      "left": 36.6,
+      "top": 33.7,
+      "width": 26.8,
+      "height": 19.4,
+      "pulse": true,
+      "pulseShape": "circle",
+      "pulseStyle": "classic-centered"
+    }
+  ],
+  "26": [
+    {
+      "action": "copy-package",
+      "label": "Copy my wedding package",
+      "left": 16.7,
+      "top": 34.6,
+      "width": 16,
+      "height": 11.4,
+      "pulse": true,
+      "pulseShape": "circle",
+      "intrinsicPulse": {
+        "cx": 356,
+        "cy": 825,
+        "r": 111
       }
     },
     {
-      href: "https://www.keswickdiscos.co.uk/contact",
-      label: "Check your wedding date",
-      left: 29.0,
-      top: 60.3,
-      width: 42.0,
-      height: 7.1
+      "href": "https://www.keswickdiscos.co.uk/contact",
+      "label": "Check your wedding date",
+      "left": 29.1,
+      "top": 60.2,
+      "width": 42,
+      "height": 7.1
     }
   ]
 };
@@ -3532,10 +3588,10 @@ async function ensureMobilePdfDocument() {
 
             if (
               pdfDocument.numPages !==
-              totalPages - 1
+              totalPages
             ) {
               console.warn(
-                `Combined mobile PDF has ${pdfDocument.numPages} pages; expected ${totalPages - 1}.`
+                `Combined mobile PDF has ${pdfDocument.numPages} pages; expected ${totalPages}.`
               );
             }
 
@@ -3561,7 +3617,7 @@ async function ensureMobilePdfDocument() {
 function brochurePageToPdfPage(
   pageNumber
 ) {
-  return pageNumber - 1;
+  return pageNumber;
 }
 
 function getCachedMobileCanvas(
@@ -7227,7 +7283,7 @@ async function startMobileBrochure(
 
     // Page 2 is one of the optimised direct-image pages.
     // Preload its lightweight JPEG instead of opening the old
-    // 18 MB combined mobile PDF when the brochure starts.
+    // combined mobile PDF when the brochure starts.
     if (isDirectImagePage(2)) {
       const nextPagePreview = new Image();
       nextPagePreview.src = imagePath(2);
