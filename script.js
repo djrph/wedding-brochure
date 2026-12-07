@@ -4,7 +4,7 @@ const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
 const isMobileViewer = window.matchMedia("(max-width: 700px)").matches;
 
 const totalPages = 26;
-const brochureVersion = "20261207-2";
+const brochureVersion = "20261207-4";
 const pdfVersion = "20261207-2";
 const thumbnailVersion = "20261207-2";
 const pageWidth = 600;
@@ -16,7 +16,7 @@ const PDFJS_BASE_URL = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSION}
 const PDFJS_WORKER_URL = `${PDFJS_BASE_URL}build/pdf.worker.min.js`;
 const MOBILE_PDF_TIMEOUT_MS = 5000;
 const MOBILE_PDF_CACHE_LIMIT = 6;
-const directImagePages = new Set([2, 8, 9, 11, 21, 23, 24, 25, 26]);
+const directImagePages = new Set(Array.from({ length: totalPages }, (_, i) => i + 1));
 
 const pageTitles = {
   "1": "Cover",
@@ -4611,91 +4611,19 @@ async function warmMobilePdfPage(
   }
 }
 
-function scheduleMobileWarmAround(
-  pageNumber,
-  direction =
-    mobileLastDirection
-) {
+// Mobile image-only viewer: prefetch just the next page in reading direction.
+function scheduleMobileWarmAround(pageNumber, direction = mobileLastDirection) {
   cancelMobileWarm();
-
-  const generation =
-    mobileWarmGeneration;
-
-  const candidates =
-    direction >= 0
-      ? [
-          pageNumber + 1,
-          pageNumber - 1,
-          pageNumber + 2
-        ]
-      : [
-          pageNumber - 1,
-          pageNumber + 1,
-          pageNumber - 2
-        ];
-
-  mobileWarmTimer =
-    window.setTimeout(
-      async () => {
-        mobileWarmTimer =
-          null;
-
-        for (
-          const candidate of
-          candidates
-        ) {
-          if (
-            generation !==
-            mobileWarmGeneration
-          ) {
-            return;
-          }
-
-          if (
-            !validPageNumber(
-              candidate
-            ) ||
-            candidate === 1 ||
-            isDirectImagePage(
-              candidate
-            )
-          ) {
-            continue;
-          }
-
-          if (
-            getCachedMobileCanvas(
-              candidate
-            )
-          ) {
-            continue;
-          }
-
-          if (
-            mobilePdfRenderTask
-          ) {
-            return;
-          }
-
-          await warmMobilePdfPage(
-            candidate,
-            generation
-          );
-
-          if (
-            generation !==
-            mobileWarmGeneration
-          ) {
-            return;
-          }
-
-          await wait(
-            20
-          );
-        }
-      },
-      140
-    );
+  if (!isMobileViewer || navigator.connection?.saveData) return;
+  const next = pageNumber + (direction >= 0 ? 1 : -1);
+  if (!validPageNumber(next)) return;
+  mobileWarmTimer = window.setTimeout(() => {
+    mobileWarmTimer = null;
+    const image = new Image();
+    image.fetchPriority = "low";
+    image.decoding = "async";
+    image.src = imagePath(next);
+  }, 140);
 }
 
 async function primeMobilePdfPage(
