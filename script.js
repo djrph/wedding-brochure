@@ -3067,11 +3067,11 @@ function createDesktopPages() {
         pageNumber
       );
 
-    image.dataset.loadState =
-      "waiting";
+    image.dataset.loadState = "waiting";
 
-    image.src =
-      image.dataset.src;
+    if (pageNumber <= 4) {
+      image.src = image.dataset.src;
+    }
 
     desktopPageImages.set(
       pageNumber,
@@ -3226,41 +3226,54 @@ function ensureDesktopPageLoaded(
       }
     );
 
-  desktopPageLoadPromises.set(
-    pageNumber,
-    promise
-  );
+  desktopPageLoadPromises.set(pageNumber, promise);
+  void promise.then(() => {
+    if (desktopPageLoadPromises.get(pageNumber) === promise) {
+      desktopPageLoadPromises.delete(pageNumber);
+    }
+  });
 
   return promise;
 }
 
-function preloadDesktopAround(
-  pageNumber
-) {
-  const current =
-    clampPageNumber(
-      pageNumber
-    );
+// Desktop-only progressive loading. Keep the opening pages fast, then
+// load remaining artwork in a bounded, reading-order queue.
+let desktopPreloadCentre = 1;
+let desktopPreloadRunning = 0;
+const desktopPreloadLimit = 3;
 
-  for (
-    let offset = -2;
-    offset <= 6;
-    offset += 1
-  ) {
-    const candidate =
-      current +
-      offset;
+function pumpDesktopPreload() {
+  if (isMobileViewer) return;
 
-    if (
-      validPageNumber(
-        candidate
-      )
-    ) {
-      void ensureDesktopPageLoaded(
-        candidate
-      );
-    }
+  const current = desktopPreloadCentre;
+  const order = [];
+  for (let offset = 0; offset <= 8; offset++) order.push(current + offset);
+  for (let offset = 1; offset <= 2; offset++) order.push(current - offset);
+  for (let page = current + 9; page <= totalPages; page++) order.push(page);
+  for (let page = current - 3; page >= 1; page--) order.push(page);
+
+  while (desktopPreloadRunning < desktopPreloadLimit) {
+    const page = order.find(number => {
+      const image = desktopPageImages.get(number);
+      return validPageNumber(number) && image &&
+        image.dataset.loadState === "waiting" &&
+        !desktopPageLoadPromises.has(number);
+    });
+    if (page === undefined) break;
+
+    const image = desktopPageImages.get(page);
+    image.fetchPriority = page >= current && page <= current + 8 ? "auto" : "low";
+    desktopPreloadRunning++;
+    void ensureDesktopPageLoaded(page).finally(() => {
+      desktopPreloadRunning--;
+      window.setTimeout(pumpDesktopPreload, 0);
+    });
   }
+}
+
+function preloadDesktopAround(pageNumber) {
+  desktopPreloadCentre = clampPageNumber(pageNumber);
+  pumpDesktopPreload();
 }
 
 async function loadDesktopStartupPages(
@@ -5166,9 +5179,11 @@ async function goPrevious() {
     true;
 
   try {
-    await ensureDesktopPageLoaded(
-      target
-    );
+    await Promise.all([
+      ensureDesktopPageLoaded(target),
+      ensureDesktopPageLoaded(target - 1),
+      ensureDesktopPageLoaded(target - 2)
+    ]);
 
     pageFlip.flipPrev();
 
@@ -5230,9 +5245,11 @@ async function goNext() {
     true;
 
   try {
-    await ensureDesktopPageLoaded(
-      target
-    );
+    await Promise.all([
+      ensureDesktopPageLoaded(target),
+      ensureDesktopPageLoaded(target + 1),
+      ensureDesktopPageLoaded(target + 2)
+    ]);
 
     pageFlip.flipNext();
 
