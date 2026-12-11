@@ -2434,6 +2434,11 @@ function buildPackageCopyText() {
     );
   }
 
+  const payment = getPackagePaymentDetails(selection);
+  if (payment.saving > 0) lines.push("Midweek saving: " + formatPackagePrice(payment.saving));
+  if (payment.hasPackage) {
+    lines.push("Booking deposit: £50", "Remaining fixed-price balance: " + formatPackagePrice(payment.balance));
+  }
   if (selection.hasPoa) {
     lines.push(
       "Plus selected items priced on request."
@@ -2442,7 +2447,7 @@ function buildPackageCopyText() {
 
   lines.push(
     "",
-    "A £50 non-refundable deposit is required to secure the wedding date.",
+    "A £50 non-refundable booking deposit secures the wedding date once confirmed and is deducted from the total. Booking terms apply.",
     "",
     "Travel is included within 30 miles of Keswick. Venues further afield may incur a travel supplement.",
     "",
@@ -2623,6 +2628,15 @@ function restorePackageBuilderState() {
   }
 }
 
+function getPackagePaymentDetails(selection) {
+  const main = packageBuilderForm?.querySelector('input[name="mainPackage"]:checked');
+  const hasPackage = Boolean(main) && !selection.needsDaySelection && selection.total >= 50;
+  const standard = Number(main?.dataset.priceThursdaySunday || 0);
+  const midweek = Number(main?.dataset.priceMidweek || 0);
+  const saving = hasPackage && getSelectedWeddingDayBandInput()?.value === "midweek" && standard > 0 && midweek > 0 ? Math.max(0, standard - midweek) : 0;
+  return { hasPackage, saving, balance: hasPackage ? selection.total - 50 : 0 };
+}
+
 function updatePackageBuilderSummary() {
   if (
     !packageSummaryItems ||
@@ -2698,6 +2712,20 @@ function updatePackageBuilderSummary() {
         );
 
   syncMainPackagePriceDisplays();
+
+  const payment = getPackagePaymentDetails(selection);
+  const savingRow = document.getElementById("packageSavingRow");
+  const savingValue = document.getElementById("packageSavingValue");
+  const breakdown = document.getElementById("packagePaymentBreakdown");
+  const balance = document.getElementById("packageBalanceValue");
+  const mobileTotal = document.getElementById("packageMobileLiveTotal");
+  const mobileValue = document.getElementById("packageMobileTotalValue");
+  if (savingRow) savingRow.hidden = payment.saving <= 0;
+  if (savingValue) savingValue.textContent = formatPackagePrice(payment.saving);
+  if (breakdown) breakdown.hidden = !payment.hasPackage;
+  if (balance) balance.textContent = formatPackagePrice(payment.balance);
+  if (mobileTotal) mobileTotal.hidden = !payment.hasPackage;
+  if (mobileValue) mobileValue.textContent = formatPackagePrice(selection.total) + (selection.hasPoa ? " + POA" : "");
 
   if (packageSummaryPoa) {
     packageSummaryPoa.hidden =
