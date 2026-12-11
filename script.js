@@ -3835,95 +3835,9 @@ function createMobileThumbnailPreview(
   return image;
 }
 
-function primeMobileThumbnailPage(
-  pageNumber
-) {
-  const safePage =
-    clampPageNumber(
-      pageNumber
-    );
-
-  if (
-    !isMobileViewer ||
-    safePage === 1 ||
-    isDirectImagePage(
-      safePage
-    )
-  ) {
-    return Promise.resolve(
-      null
-    );
-  }
-
-  const cached =
-    getCachedMobileCanvas(
-      safePage
-    );
-
-  if (cached) {
-    return Promise.resolve(
-      cached
-    );
-  }
-
-  if (
-    mobileThumbnailPrimePromises.has(
-      safePage
-    )
-  ) {
-    return mobileThumbnailPrimePromises.get(
-      safePage
-    );
-  }
-
-  if (
-    mobilePdfRenderTask &&
-    mobilePdfRenderPage !== safePage
-  ) {
-    return Promise.resolve(
-      null
-    );
-  }
-
-  const promise =
-    renderMobilePdfCanvas(
-      safePage
-    )
-      .catch(
-        (error) => {
-          if (
-            error?.name !==
-            "RenderingCancelledException"
-          ) {
-            console.warn(
-              `Unable to prime thumbnail destination page ${safePage}:`,
-              error
-            );
-          }
-
-          return null;
-        }
-      )
-      .finally(
-        () => {
-          if (
-            mobileThumbnailPrimePromises.get(
-              safePage
-            ) === promise
-          ) {
-            mobileThumbnailPrimePromises.delete(
-              safePage
-            );
-          }
-        }
-      );
-
-  mobileThumbnailPrimePromises.set(
-    safePage,
-    promise
-  );
-
-  return promise;
+function primeMobileThumbnailPage(pageNumber) {
+  if (!isMobileViewer) return Promise.resolve(null);
+  return prepareMobileFallbackImage(clampPageNumber(pageNumber)).catch(() => null);
 }
 
 async function navigateMobileThumbnailPage(
@@ -4159,56 +4073,7 @@ function createMobileViewer() {
 }
 
 async function prepareMobileCover() {
-  const image =
-    new Image();
-
-  image.className =
-    "mobile-page-image";
-
-  image.alt =
-    `${getPageTitle(1)} — Keswick Discos Wedding Brochure`;
-
-  image.decoding =
-    "async";
-
-  image.loading =
-    "eager";
-
-  image.fetchPriority =
-    "high";
-
-  image.draggable =
-    false;
-
-  await waitForReadyImage(
-    image,
-    imagePath(1)
-  );
-
-  return image;
-}
-
-function mobileRenderStillWanted(
-  requestId = null,
-  warmGeneration = null
-) {
-  if (
-    requestId !== null &&
-    requestId !==
-      mobileNavigationRequestId
-  ) {
-    return false;
-  }
-
-  if (
-    warmGeneration !== null &&
-    warmGeneration !==
-      mobileWarmGeneration
-  ) {
-    return false;
-  }
-
-  return true;
+  return prepareMobileFallbackImage(1);
 }
 
 async function renderMobilePdfCanvas(
@@ -4454,38 +4319,38 @@ async function renderMobilePdfCanvas(
   }
 }
 
-async function prepareMobileFallbackImage(
-  pageNumber
-) {
-  const image =
-    new Image();
-
-  image.className =
-    "mobile-page-image";
-
-  image.alt =
-    `${getPageTitle(pageNumber)} — Keswick Discos Wedding Brochure`;
-
-  image.decoding =
-    "async";
-
-  image.loading =
-    "eager";
-
-  image.fetchPriority =
-    "high";
-
-  image.draggable =
-    false;
-
-  await waitForReadyImage(
-    image,
-    imagePath(
-      pageNumber
-    )
-  );
-
-  return image;
+// Mobile-only WebP assets; keep the desktop JPG as a fallback and for zoom.
+const mobileImageCache = new Map();
+const mobileImagePending = new Map();
+const mobileImageVersion = "20261207-5";
+function mobileImagePath(pageNumber) {
+  return `mobile-pages/page${pageNumber}.webp?v=${mobileImageVersion}`;
+}
+async function prepareMobileFallbackImage(pageNumber, background = false) {
+  const cached = mobileImageCache.get(pageNumber);
+  if (cached) {
+    mobileImageCache.delete(pageNumber);
+    mobileImageCache.set(pageNumber, cached);
+    return cached;
+  }
+  if (mobileImagePending.has(pageNumber)) return mobileImagePending.get(pageNumber);
+  const image = new Image();
+  image.className = "mobile-page-image";
+  image.alt = getPageTitle(pageNumber) + " — Keswick Discos Wedding Brochure";
+  image.decoding = "async";
+  image.loading = "eager";
+  image.fetchPriority = background ? "low" : "high";
+  image.draggable = false;
+  const pending = (async () => {
+    try { await waitForReadyImage(image, mobileImagePath(pageNumber)); }
+    catch (error) { await waitForReadyImage(image, imagePath(pageNumber)); }
+    mobileImageCache.set(pageNumber, image);
+    while (mobileImageCache.size > 5) mobileImageCache.delete(mobileImageCache.keys().next().value);
+    return image;
+  })();
+  mobileImagePending.set(pageNumber, pending);
+  try { return await pending; }
+  finally { if (mobileImagePending.get(pageNumber) === pending) mobileImagePending.delete(pageNumber); }
 }
 
 async function prepareMobilePdfWithFallback(
@@ -4615,15 +4480,17 @@ async function warmMobilePdfPage(
 function scheduleMobileWarmAround(pageNumber, direction = mobileLastDirection) {
   cancelMobileWarm();
   if (!isMobileViewer || navigator.connection?.saveData) return;
-  const next = pageNumber + (direction >= 0 ? 1 : -1);
-  if (!validPageNumber(next)) return;
-  mobileWarmTimer = window.setTimeout(() => {
+  const generation = mobileWarmGeneration;
+  const step = direction >= 0 ? 1 : -1;
+  const candidates = [pageNumber + step, pageNumber + 2 * step, pageNumber - step];
+  mobileWarmTimer = window.setTimeout(async () => {
     mobileWarmTimer = null;
-    const image = new Image();
-    image.fetchPriority = "low";
-    image.decoding = "async";
-    image.src = imagePath(next);
-  }, 140);
+    for (const candidate of candidates) {
+      if (generation !== mobileWarmGeneration) return;
+      if (!validPageNumber(candidate)) continue;
+      try { await prepareMobileFallbackImage(candidate, true); } catch (error) {}
+    }
+  }, 40);
 }
 
 async function primeMobilePdfPage(
@@ -7230,8 +7097,7 @@ async function startMobileBrochure(
     // Preload its lightweight JPEG instead of opening the old
     // combined mobile PDF when the brochure starts.
     if (isDirectImagePage(2)) {
-      const nextPagePreview = new Image();
-      nextPagePreview.src = imagePath(2);
+      void primeMobileThumbnailPage(2);
     } else {
       const prime = primeMobilePdfPage(2);
       await Promise.race([prime, wait(1400)]);
