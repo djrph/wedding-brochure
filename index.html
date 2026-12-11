@@ -33,11 +33,11 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="image" href="pages/page1.jpg?v=20261207-4" fetchpriority="high" media="(min-width: 701px)">
   <link rel="preload" as="image" href="mobile-pages/page1.webp?v=20261207-5" fetchpriority="high" media="(max-width: 700px)">
-  <link rel="stylesheet" href="style.css?v=20261020-3">
+  <link rel="stylesheet" href="style.css?v=20261211-1">
 
   <script defer src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script defer src="script.js?v=20261207-5"></script>
+  <script defer src="script.js?v=20261211-1"></script>
 </head>
 
 <body>
@@ -317,6 +317,7 @@
           <p id="packageBuilderIntro">
             Choose a main wedding package, add any extras you love, and see your package build instantly.
           </p>
+          <div class="package-mobile-live-total" id="packageMobileLiveTotal" hidden><span>Package total</span><strong id="packageMobileTotalValue">£0</strong></div>
         </div>
 
         <button
@@ -336,20 +337,11 @@
               <span class="package-builder-step">1</span>
               <div>
                 <h3 id="weddingDayHeading">When is your wedding?</h3>
-                <p>Select when your wedding takes place to see the correct package prices. Bank holidays are charged at standard rates.</p>
+                <p>Choose your wedding day to see your package prices. Bank holidays are charged at standard rates.</p>
               </div>
             </div>
 
             <div class="package-mobile-pricing-strip" aria-label="Wedding package prices by day">
-              <span>
-                <small>Monday–Wednesday</small>
-                <strong>Midweek prices</strong>
-                <span class="package-pricing-lines">
-                  <b>Evening £449</b>
-                  <b>All Day £675</b>
-                  <b>Ceremony Package £775</b>
-                </span>
-              </span>
               <span>
                 <small>Thursday–Sunday</small>
                 <strong>Standard prices</strong>
@@ -358,24 +350,21 @@
                   <b>All Day £725</b>
                   <b>Ceremony Package £825</b>
                 </span>
+                <small>Includes bank holidays</small>
+              </span>
+              <span class="package-midweek-pricing">
+                <small>Monday–Wednesday</small>
+                <strong>Midweek savings</strong>
+                <span class="package-pricing-lines">
+                  <b>Evening £449 <em>Save £30</em></b>
+                  <b>All Day £675 <em>Save £50</em></b>
+                  <b>Ceremony £775 <em>Save £50</em></b>
+                </span>
+                <small>Excludes bank holidays</small>
               </span>
             </div>
 
             <div class="package-choice-grid package-day-grid">
-              <label class="package-choice-card package-choice-card-extra">
-                <input
-                  type="radio"
-                  name="weddingDayBand"
-                  value="midweek"
-                  data-label="Monday–Wednesday"
-                >
-                <span class="package-choice-card-body">
-                  <strong>Monday–Wednesday</strong>
-                  <small>Midweek wedding savings</small>
-                  <span class="package-choice-price">Evening from £449</span>
-                </span>
-              </label>
-
               <label class="package-choice-card package-choice-card-extra">
                 <input
                   type="radio"
@@ -390,15 +379,22 @@
                   <span class="package-choice-price">Evening from £479</span>
                 </span>
               </label>
+              <label class="package-choice-card package-choice-card-extra">
+                <input
+                  type="radio"
+                  name="weddingDayBand"
+                  value="midweek"
+                  data-label="Monday–Wednesday"
+                >
+                <span class="package-choice-card-body">
+                  <strong>Monday–Wednesday</strong>
+                  <small>Save £30–£50 on your main package · excludes bank holidays</small>
+                  <span class="package-choice-price">Evening from £449</span>
+                </span>
+              </label>
             </div>
 
-            <p class="package-travel-note">
-              Travel is included within 30 miles of Keswick. Venues further afield may incur a small travel supplement, confirmed before booking.
-            </p>
-
-            <p class="package-travel-note">
-              <strong>Booking:</strong> A £50 non-refundable deposit is required to secure your wedding date.
-            </p>
+            <p class="package-travel-note"><strong>Secure your wedding date with a £50 booking deposit</strong>, deducted from your total. Travel is included within 30 miles of Keswick.</p>
           </section>
 
           <section class="package-builder-section" aria-labelledby="mainPackageHeading">
@@ -424,6 +420,7 @@
                 <span class="package-choice-card-body">
                   <strong>Evening Wedding</strong>
                   <small id="eveningPackagePriceNote">7pm–midnight</small>
+                  <small class="package-card-description">From your first dance to the last song of the night.</small>
                   <span id="eveningPackagePrice" class="package-choice-price">£479</span>
                 </span>
               </label>
@@ -439,8 +436,10 @@
                   data-price-thursday-sunday="725"
                 >
                 <span class="package-choice-card-body">
+                  <span class="package-popular-label">POPULAR CHOICE</span>
                   <strong>All Day Wedding</strong>
                   <small id="allDayPackagePriceNote">Up to 10 consecutive hours</small>
+                  <small class="package-card-description">From your wedding breakfast and speeches to the evening party.</small>
                   <span id="allDayPackagePrice" class="package-choice-price">£725</span>
                 </span>
               </label>
@@ -458,6 +457,7 @@
                 <span class="package-choice-card-body">
                   <strong>Ceremony Package</strong>
                   <small id="ceremonyPackagePriceNote">12 hours • Includes All Day and Evening Wedding Packages</small>
+                  <small class="package-card-description">Music from your ceremony right through to the final dance.</small>
                   <span id="ceremonyPackagePrice" class="package-choice-price">£825</span>
                 </span>
               </label>
@@ -484,6 +484,7 @@
                 >
                 <span class="package-choice-card-body">
                   <strong>Rustic DJ Booth</strong>
+                  <small class="package-card-description">A natural fit for barn and countryside weddings.</small>
                   <span class="package-choice-price">+ £95</span>
                 </span>
               </label>
@@ -498,7 +499,7 @@
                 >
                 <span class="package-choice-card-body">
                   <strong>Mood Uplighting</strong>
-                  <small>10 uplights</small>
+                  <small>10 uplights to complement your wedding colours.</small>
                   <span class="package-choice-price">+ £79</span>
                 </span>
               </label>
@@ -513,6 +514,7 @@
                 >
                 <span class="package-choice-card-body">
                   <strong>Wedding Karaoke</strong>
+                  <small class="package-card-description">Give your guests their moment on the mic.</small>
                   <span class="package-choice-price">+ £95</span>
                 </span>
               </label>
@@ -521,7 +523,7 @@
             <div class="package-builder-subchoice">
               <div class="package-builder-subchoice-copy">
                 <strong>Personalised LED Foam Sticks</strong>
-                <small>Choose your quantity and preferred colour.</small>
+                <small>Bring extra colour and energy to the dance floor. Choose your quantity and colour.</small>
               </div>
 
               <div class="package-builder-subchoice-controls package-builder-foam-controls">
@@ -613,6 +615,7 @@
                 >
                 <span class="package-choice-card-body">
                   <strong>DJ &amp; Sax</strong>
+                  <small class="package-card-description">Live saxophone alongside your DJ set.</small>
                   <span class="package-choice-price">Price on request</span>
                 </span>
               </label>
@@ -628,6 +631,7 @@
                 <span class="package-choice-card-body">
                   <strong>Silent Disco</strong>
                   <small>Coming 2027</small>
+                  <small class="package-card-description">A unique party experience with wireless headphones.</small>
                   <span class="package-choice-price">Price on request</span>
                 </span>
               </label>
@@ -643,6 +647,7 @@
                 <span class="package-choice-card-body">
                   <strong>Cold Spark Experience</strong>
                   <small>Coming 2027</small>
+                  <small class="package-card-description">A sparkling effect for those special moments.</small>
                   <span class="package-choice-price">Price on request</span>
                 </span>
               </label>
@@ -665,9 +670,14 @@
 
             <ul id="packageSummaryItems" class="package-summary-items"></ul>
 
+            <div id="packageSavingRow" class="package-saving-row" hidden><span>Your midweek saving</span><strong id="packageSavingValue">£0</strong></div>
             <div class="package-summary-total">
-              <span>Current total</span>
-              <strong id="packageSummaryTotal">£0</strong>
+              <span>Your package total</span>
+              <strong id="packageSummaryTotal" aria-live="polite">£0</strong>
+            </div>
+            <div id="packagePaymentBreakdown" class="package-payment-breakdown" hidden>
+              <div><span>Booking deposit</span><strong>£50</strong></div>
+              <div><span>Remaining fixed-price balance</span><strong id="packageBalanceValue">£0</strong></div>
             </div>
 
             <p id="packageSummaryPoa" class="package-summary-poa" hidden>
@@ -675,23 +685,23 @@
             </p>
 
             <p class="package-summary-note">
-              This package creator is a planning guide. A £50 non-refundable deposit is required to secure your wedding date. Travel is included within 30 miles of Keswick; venues further afield may incur a travel supplement. Availability and final pricing will be confirmed with your enquiry.
+              No obligation to book. A £50 non-refundable booking deposit secures your date once confirmed and is deducted from your total. Travel beyond 30 miles, any extras priced on request, availability and final pricing will be confirmed before booking. Booking terms apply.
             </p>
 
             <div class="package-summary-actions">
-              <button id="copyPackageButton" type="button" class="package-action-primary">
-                Copy my package
-              </button>
-
               <a
                 id="packageEnquireButton"
-                class="package-action-secondary"
+                class="package-action-primary"
                 href="https://www.keswickdiscos.co.uk/contact"
                 target="_blank"
                 rel="noopener"
               >
-                Check your date
+                Check availability
               </a>
+
+              <button id="copyPackageButton" type="button" class="package-action-secondary">
+                Copy my wedding package
+              </button>
 
               <button id="resetPackageButton" type="button" class="package-action-reset">
                 Reset choices
