@@ -4,9 +4,9 @@ const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
 const isMobileViewer = window.matchMedia("(max-width: 700px)").matches;
 
 const totalPages = 26;
-const brochureVersion = "20261213-public8";
-const pdfVersion = "20261213-public8";
-const thumbnailVersion = "20261213-public8";
+const brochureVersion = "20261213-public10";
+const pdfVersion = "20261213-public10";
+const thumbnailVersion = "20261213-public10";
 const pageWidth = 600;
 const pageHeight = 848;
 const pageTurnLockTime = 950;
@@ -2150,10 +2150,17 @@ function getSelectedPackageItems() {
   return {items, hasMain: Boolean(main)};
 }
 
+function getPublicWeddingDayLabel() {
+  const selected = packageBuilderForm?.querySelector('input[name="publicWeddingDay"]:checked');
+  return selected?.dataset.label || "Not yet confirmed";
+}
+
 function buildPackageCopyText() {
   const selection = getSelectedPackageItems();
   return [
     "Keswick Discos — My Wedding Package",
+    "",
+    "Wedding day: " + getPublicWeddingDayLabel(),
     "",
     ...selection.items.map(item => "• " + item.label),
     "",
@@ -2171,6 +2178,7 @@ function savePackageBuilderState() {
   const list = name => [...form.querySelectorAll('input[name="' + name + '"]:checked')].map(input => input.value);
   try {
     sessionStorage.setItem(PACKAGE_BUILDER_STORAGE_KEY, JSON.stringify({
+      weddingDay: picked("publicWeddingDay"),
       main: picked("mainPackage"),
       extras: list("extras"),
       special: list("poaExtras"),
@@ -2191,6 +2199,7 @@ function restorePackageBuilderState() {
         input.checked = values.includes(input.value);
       });
     };
+    set("publicWeddingDay", [state.weddingDay === "bank-holiday" ? "thursday-sunday" : state.weddingDay]);
     set("mainPackage", [state.main]);
     set("extras", Array.isArray(state.extras) ? state.extras : []);
     set("poaExtras", Array.isArray(state.special) ? state.special : []);
@@ -2202,6 +2211,8 @@ function restorePackageBuilderState() {
 function updatePackageBuilderSummary() {
   if (!packageSummaryItems) return;
   const selection = getSelectedPackageItems();
+  const daySummary = document.getElementById("publicWeddingDaySummary");
+  if (daySummary) daySummary.textContent = "Wedding day: " + getPublicWeddingDayLabel();
   packageSummaryItems.replaceChildren();
   selection.items.forEach(item => {
     const li = document.createElement("li");
@@ -3840,7 +3851,7 @@ async function renderMobilePdfCanvas(
 // Mobile-only WebP assets; keep the desktop JPG as a fallback and for zoom.
 const mobileImageCache = new Map();
 const mobileImagePending = new Map();
-const mobileImageVersion = "20261213-public8";
+const mobileImageVersion = "20261213-public10";
 function mobileImagePath(pageNumber) {
   return `mobile-pages/page${pageNumber}.webp?v=${mobileImageVersion}`;
 }
