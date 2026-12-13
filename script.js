@@ -4,9 +4,9 @@ const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
 const isMobileViewer = window.matchMedia("(max-width: 700px)").matches;
 
 const totalPages = 26;
-const brochureVersion = "20261213-public10";
-const pdfVersion = "20261213-public10";
-const thumbnailVersion = "20261213-public10";
+const brochureVersion = "20261213-public11";
+const pdfVersion = "20261213-public11";
+const thumbnailVersion = "20261213-public11";
 const pageWidth = 600;
 const pageHeight = 848;
 const pageTurnLockTime = 950;
@@ -1084,6 +1084,7 @@ function mountMobilePageNode(
     return;
   }
 
+  resetInlineMobileZoom();
   mobilePageHost.replaceChildren(
     createMobilePageSurface(
       pageNumber,
@@ -1294,8 +1295,7 @@ function createThumbnailButton(pageNumber, className) {
   const image =
     document.createElement("img");
 
-  image.src =
-    thumbnailPath(pageNumber);
+  if (className !== "mobile-thumbnail-button") image.src = thumbnailPath(pageNumber);
 
   image.alt =
     "";
@@ -1303,11 +1303,9 @@ function createThumbnailButton(pageNumber, className) {
   image.decoding =
     "async";
 
-  image.loading =
-    "eager";
+  image.loading = className === "mobile-thumbnail-button" ? "lazy" : "eager";
 
-  image.fetchPriority =
-    "auto";
+  image.fetchPriority = className === "mobile-thumbnail-button" ? "low" : "auto";
 
   button.appendChild(
     image
@@ -3055,33 +3053,21 @@ function initialiseDesktopFlipbook(
 
 async function ensurePdfJs() {
   if (!pdfjsLibPromise) {
-    pdfjsLibPromise =
-      Promise.resolve()
-        .then(
-          () => {
-            const pdfjsLib =
-              window.pdfjsLib;
-
-            if (
-              !pdfjsLib ||
-              typeof pdfjsLib.getDocument !==
-              "function"
-            ) {
-              throw new Error(
-                "PDF.js did not load."
-              );
-            }
-
-            pdfjsLib
-              .GlobalWorkerOptions
-              .workerSrc =
-                PDFJS_WORKER_URL;
-
-            return pdfjsLib;
-          }
-        );
+    pdfjsLibPromise = (async () => {
+      if (!window.pdfjsLib?.getDocument) {
+        await new Promise((resolve,reject)=>{
+          const script=document.createElement("script");
+          script.src=PDFJS_BASE_URL+"build/pdf.min.js";
+          script.onload=resolve;
+          script.onerror=()=>{script.remove();reject(new Error("PDF.js did not load."));};
+          document.head.appendChild(script);
+        });
+      }
+      if (!window.pdfjsLib?.getDocument) throw new Error("PDF.js did not load.");
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER_URL;
+      return window.pdfjsLib;
+    })().catch(error=>{pdfjsLibPromise=null;throw error;});
   }
-
   return pdfjsLibPromise;
 }
 
@@ -3436,12 +3422,7 @@ async function navigateMobileThumbnailPage(
     false
   );
 
-  const cached =
-    safePage === 1
-      ? null
-      : getCachedMobileCanvas(
-          safePage
-        );
+  const cached = mobileImageCache.get(safePage) || getCachedMobileCanvas(safePage);
 
   if (cached) {
     mountMobilePageNode(
@@ -3450,6 +3431,7 @@ async function navigateMobileThumbnailPage(
     );
 
   } else {
+    resetInlineMobileZoom();
     mobilePageHost.replaceChildren(
       createMobileThumbnailPreview(
         safePage
@@ -3564,6 +3546,150 @@ async function navigateMobileThumbnailPage(
    MOBILE VIEWER
    ========================================================= */
 
+
+/* Mobile inline zoom and swipe — independent of desktop and full-size zoom viewer. */
+const inlineZoom = {scale:1, x:0, y:0, gesture:null, lastTap:null, suppressClickUntil:0, controls:null};
+function mobileZoomBounds(scale, frameWidth, frameHeight, imageWidth, imageHeight) {
+  const fit = Math.min(frameWidth / Math.max(1,imageWidth), frameHeight / Math.max(1,imageHeight));
+  return {x:Math.max(0,(imageWidth*fit*scale-frameWidth)/2), y:Math.max(0,(imageHeight*fit*scale-frameHeight)/2)};
+}
+function mobileZoomLimits(scale = inlineZoom.scale) {
+  const img = mobilePageHost?.querySelector("img");
+  const frame = mobilePageFrame;
+  if (!img?.naturalWidth || !img.naturalHeight || !frame?.clientWidth || !frame.clientHeight) return {x:0,y:0};
+  return mobileZoomBounds(scale,frame.clientWidth,frame.clientHeight,img.naturalWidth,img.naturalHeight);
+}
+function renderInlineMobileZoom(scale,x=0,y=0) {
+  if (!mobilePageHost || !mobilePageFrame) return;
+  const z = Math.max(1,Math.min(3,scale));
+  inlineZoom.scale = z <= 1.025 ? 1 : z;
+  const limit = mobileZoomLimits();
+  inlineZoom.x = Math.max(-limit.x,Math.min(limit.x,x));
+  inlineZoom.y = Math.max(-limit.y,Math.min(limit.y,y));
+  const active = inlineZoom.scale > 1;
+  mobilePageHost.style.transform = active ? "translate3d("+inlineZoom.x+"px,"+inlineZoom.y+"px,0) scale("+inlineZoom.scale+")" : "";
+  mobilePageFrame.classList.toggle("mobile-inline-zoomed",active);
+  const controls = inlineZoom.controls;
+  if (controls) {
+    controls.reset.hidden = !active;
+    controls.horizontal.hidden = !active || limit.x < 1;
+    controls.vertical.hidden = !active || limit.y < 1;
+    controls.horizontal.value = limit.x ? String(Math.round(100*(limit.x-inlineZoom.x)/(2*limit.x))) : "50";
+    controls.vertical.value = limit.y ? String(Math.round(100*(limit.y-inlineZoom.y)/(2*limit.y))) : "50";
+    controls.reset.textContent = "Reset "+Math.round(inlineZoom.scale*100)+"%";
+  }
+}
+function resetInlineMobileZoom() {
+  inlineZoom.gesture = null;
+  inlineZoom.lastTap = null;
+  renderInlineMobileZoom(1,0,0);
+}
+function freezeMobileNavigationForZoom() {
+  if (mobileNavigationTimer) { window.clearTimeout(mobileNavigationTimer); mobileNavigationTimer = null; }
+  if (mobileRequestedPage !== mobileCurrentPage) {
+    ++mobileNavigationRequestId;
+    mobileRequestedPage = mobileCurrentPage;
+    if (pageStatus) pageStatus.textContent = "Page "+mobileCurrentPage+" of "+totalPages;
+  }
+  cancelMobileWarm();
+}
+function zoomInlineAt(scale,fx,fy) {
+  const oldScale = inlineZoom.scale;
+  const nextScale = Math.max(1,Math.min(3,scale));
+  if (oldScale === 1 && nextScale > 1.025) freezeMobileNavigationForZoom();
+  const ratio = nextScale / oldScale;
+  renderInlineMobileZoom(nextScale,fx-(fx-inlineZoom.x)*ratio,fy-(fy-inlineZoom.y)*ratio);
+}
+function mobileInlineZoomReady() {
+  const img = mobilePageHost?.querySelector("img");
+  return !!(img?.naturalWidth && img.naturalHeight && !img.classList.contains("mobile-page-preview"));
+}
+function initialiseInlineMobileGestures() {
+  const frame = mobilePageFrame;
+  if (!isMobileViewer || !frame || frame.dataset.inlineGesturesReady === "true") return;
+  frame.dataset.inlineGesturesReady = "true";
+  const horizontal = document.createElement("input");
+  horizontal.type = "range"; horizontal.min = "0"; horizontal.max = "100"; horizontal.value = "50";
+  horizontal.className = "mobile-inline-pan-x"; horizontal.setAttribute("aria-label","Move horizontally across enlarged page");
+  const vertical = document.createElement("input");
+  vertical.type = "range"; vertical.min = "0"; vertical.max = "100"; vertical.value = "50";
+  vertical.className = "mobile-inline-pan-y"; vertical.setAttribute("aria-label","Move vertically across enlarged page");
+  const reset = document.createElement("button");
+  reset.type = "button"; reset.className = "mobile-inline-reset"; reset.setAttribute("aria-label","Reset mobile page zoom");
+  inlineZoom.controls = {horizontal,vertical,reset};
+  for (const el of [horizontal,vertical,reset]) { el.hidden = true; frame.appendChild(el); }
+  horizontal.addEventListener("input",()=>{ const max = mobileZoomLimits().x; renderInlineMobileZoom(inlineZoom.scale,max*(1-2*Number(horizontal.value)/100),inlineZoom.y); });
+  vertical.addEventListener("input",()=>{ const max = mobileZoomLimits().y; renderInlineMobileZoom(inlineZoom.scale,inlineZoom.x,max*(1-2*Number(vertical.value)/100)); });
+  reset.addEventListener("click",()=>{resetInlineMobileZoom(); scheduleMobileWarmAround(mobileCurrentPage,mobileLastDirection);});
+  const onControl = target => !!target?.closest?.(".mobile-inline-pan-x,.mobile-inline-pan-y,.mobile-inline-reset");
+  const interactive = target => !!target?.closest?.("button,a,input,select,textarea,[role=button]");
+  const position = t => {const rect = frame.getBoundingClientRect(); return {x:t.clientX-rect.left-rect.width/2,y:t.clientY-rect.top-rect.height/2};};
+  const pair = touches => {const a=position(touches[0]),b=position(touches[1]); return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};};
+  const stop = e => {if(e.cancelable)e.preventDefault(); e.stopPropagation();};
+  const blockClick = () => {inlineZoom.suppressClickUntil=Date.now()+350;};
+  const beginPinch = e => {
+    if (!mobileInlineZoomReady()) { inlineZoom.gesture={mode:"blocked"}; stop(e); return; }
+    const p=pair(e.touches);
+    inlineZoom.gesture={mode:"pinch",start:p,scale:inlineZoom.scale,x:inlineZoom.x,y:inlineZoom.y};
+    inlineZoom.lastTap=null; blockClick(); stop(e);
+  };
+  frame.addEventListener("touchstart",e=>{
+    if (onControl(e.target) || isImageZoomOpen()) return;
+    if(e.touches.length===2){beginPinch(e);return;}
+    if(e.touches.length!==1){inlineZoom.gesture={mode:"blocked"};stop(e);return;}
+    const t=e.touches[0];
+    inlineZoom.gesture={mode:inlineZoom.scale>1?"pan":"single",x:t.clientX,y:t.clientY,panX:inlineZoom.x,panY:inlineZoom.y,moved:false,interactive:interactive(e.target)};
+  },{capture:true,passive:false});
+  frame.addEventListener("touchmove",e=>{
+    if (onControl(e.target) || isImageZoomOpen()) return;
+    let g=inlineZoom.gesture;
+    if(e.touches.length===2 && g?.mode!=="pinch"){beginPinch(e);g=inlineZoom.gesture;}
+    if(!g)return;
+    if(g.mode==="blocked"){stop(e);return;}
+    if(g.mode==="pinch"){
+      if(e.touches.length!==2){stop(e);return;}
+      const pt=pair(e.touches), scale=Math.max(1,Math.min(3,g.scale*pt.d/g.start.d)), ratio=scale/g.scale;
+      if(inlineZoom.scale===1 && scale>1.025)freezeMobileNavigationForZoom();
+      renderInlineMobileZoom(scale,pt.x-(g.start.x-g.x)*ratio,pt.y-(g.start.y-g.y)*ratio);
+      stop(e);return;
+    }
+    if(e.touches.length!==1)return;
+    const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+    if(Math.hypot(dx,dy)>10)g.moved=true;
+    if(g.mode==="pan"){if(g.moved){renderInlineMobileZoom(inlineZoom.scale,g.panX+dx,g.panY+dy);stop(e);}return;}
+    if(g.moved && Math.abs(dx)>Math.abs(dy)*1.15)stop(e);
+  },{capture:true,passive:false});
+  frame.addEventListener("touchend",e=>{
+    if (onControl(e.target) || isImageZoomOpen()) return;
+    const g=inlineZoom.gesture;
+    if(!g)return;
+    if(g.mode==="pinch" || g.mode==="blocked"){
+      blockClick();stop(e);inlineZoom.lastTap=null;
+      if(e.touches.length===1){const t=e.touches[0];inlineZoom.gesture={mode:inlineZoom.scale>1?"pan":"blocked",x:t.clientX,y:t.clientY,panX:inlineZoom.x,panY:inlineZoom.y,moved:true,interactive:false};}
+      else if(e.touches.length===0){inlineZoom.gesture=null;if(inlineZoom.scale===1)scheduleMobileWarmAround(mobileCurrentPage,mobileLastDirection);}
+      return;
+    }
+    if(e.touches.length)return;
+    inlineZoom.gesture=null;
+    const t=e.changedTouches[0];if(!t)return;
+    const dx=t.clientX-g.x,dy=t.clientY-g.y;
+    if(g.mode==="pan" && (g.moved||Math.hypot(dx,dy)>10)){blockClick();inlineZoom.lastTap=null;stop(e);return;}
+    if(g.mode==="single" && Math.abs(dx)>=45 && Math.abs(dx)>Math.abs(dy)*1.35){
+      inlineZoom.lastTap=null;blockClick();stop(e);queueMobileRelativeNavigation(dx<0?1:-1);return;
+    }
+    if(g.moved || Math.hypot(dx,dy)>10 || g.interactive){inlineZoom.lastTap=null;return;}
+    if(!mobileInlineZoomReady())return;
+    const now=Date.now(),old=inlineZoom.lastTap;
+    if(old && now-old.time<300 && Math.hypot(t.clientX-old.x,t.clientY-old.y)<30){
+      const focal=position(t);inlineZoom.lastTap=null;blockClick();stop(e);
+      if(inlineZoom.scale>1){resetInlineMobileZoom();scheduleMobileWarmAround(mobileCurrentPage,mobileLastDirection);}
+      else zoomInlineAt(2,focal.x,focal.y);
+    }else inlineZoom.lastTap={time:now,x:t.clientX,y:t.clientY};
+  },{capture:true,passive:false});
+  frame.addEventListener("touchcancel",()=>{inlineZoom.gesture=null;inlineZoom.lastTap=null;blockClick();},{capture:true,passive:true});
+  frame.addEventListener("click",e=>{if(!onControl(e.target)&&Date.now()<inlineZoom.suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
+}
+
 function createMobileViewer() {
   if (!bookElement) {
     return;
@@ -3599,6 +3725,7 @@ function createMobileViewer() {
   bookElement.appendChild(
     mobilePageFrame
   );
+  initialiseInlineMobileGestures();
 }
 
 async function prepareMobileCover() {
@@ -3851,7 +3978,7 @@ async function renderMobilePdfCanvas(
 // Mobile-only WebP assets; keep the desktop JPG as a fallback and for zoom.
 const mobileImageCache = new Map();
 const mobileImagePending = new Map();
-const mobileImageVersion = "20261213-public10";
+const mobileImageVersion = "20261213-public11";
 function mobileImagePath(pageNumber) {
   return `mobile-pages/page${pageNumber}.webp?v=${mobileImageVersion}`;
 }
@@ -4104,6 +4231,7 @@ async function commitMobilePageRequest(
         mobileNavigationRequestId &&
       pageStatus
     ) {
+      mobileRequestedPage = mobileCurrentPage;
       pageStatus.textContent =
         `Page ${mobileCurrentPage} of ${totalPages}`;
     }
@@ -4180,6 +4308,7 @@ async function showMobilePage(
   initial = false,
   playSound = false
 ) {
+  resetInlineMobileZoom();
   const safePage =
     clampPageNumber(
       pageNumber
@@ -4232,6 +4361,7 @@ function queueMobileRelativeNavigation(
     return;
   }
 
+  resetInlineMobileZoom();
   const basePage =
     clampPageNumber(
       mobileRequestedPage ||
@@ -4277,12 +4407,7 @@ function queueMobileRelativeNavigation(
       null;
   }
 
-  const cached =
-    targetPage === 1
-      ? null
-      : getCachedMobileCanvas(
-          targetPage
-        );
+  const cached = mobileImageCache.get(targetPage) || getCachedMobileCanvas(targetPage);
 
   if (cached) {
     mountMobilePageNode(
@@ -5772,6 +5897,7 @@ async function openImageZoomViewer() {
     return;
   }
 
+  if (isMobileViewer) resetInlineMobileZoom();
   closeMobileThumbnailTray(
     true
   );
@@ -6199,6 +6325,9 @@ window.addEventListener(
       return;
     }
 
+    if (isMobileViewer) {
+      resetInlineMobileZoom();
+    }
     if (
       isMobileViewer &&
       mobileCurrentPage >=
