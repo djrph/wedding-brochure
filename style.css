@@ -3693,3 +3693,10 @@ body.fullscreen-mode
   .package-mobile-pricing-strip > span { min-height:0; }
   .package-pricing-lines b { line-height:1.4; }
 }
+
+/* Price-free public brochure */
+#venuePackageSummary .package-summary-items li strong { color: var(--gold-light); }
+#venuePackageSummary .package-summary-note { color: #c2bbad; }
+#venuePackageSummary button:disabled { opacity: .45; cursor: not-allowed; }
+#venuePackageSummary .package-summary-items li { align-items: center; }
+.package-builder-choices .package-choice-card-body small:last-child { padding-bottom: 3px; }
