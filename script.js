@@ -4,9 +4,9 @@ const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
 const isMobileViewer = window.matchMedia("(max-width: 700px)").matches;
 
 const totalPages = 26;
-const brochureVersion = "20261207-4";
-const pdfVersion = "20261207-2";
-const thumbnailVersion = "20261207-2";
+const brochureVersion = "20261213-public8";
+const pdfVersion = "20261213-public8";
+const thumbnailVersion = "20261213-public8";
 const pageWidth = 600;
 const pageHeight = 848;
 const pageTurnLockTime = 950;
@@ -231,21 +231,11 @@ const packageBuilderForm = $("packageBuilderForm");
 const closePackageBuilderButton = $("closePackageBuilder");
 const packageSummaryEmpty = $("packageSummaryEmpty");
 const packageSummaryItems = $("packageSummaryItems");
-const packageSummaryTotal = $("packageSummaryTotal");
-const packageSummaryPoa = $("packageSummaryPoa");
 const copyPackageButton = $("copyPackageButton");
 const resetPackageButton = $("resetPackageButton");
 const packageCopyStatus = $("packageCopyStatus");
 const foamSticksSelect = $("foamSticksSelect");
 const foamSticksColourInputs = [...document.querySelectorAll('input[name="foamSticksColour"]')];
-const weddingDayBandInputs = [...document.querySelectorAll('input[name="weddingDayBand"]')];
-const eveningPackagePrice = $("eveningPackagePrice");
-const eveningPackagePriceNote = $("eveningPackagePriceNote");
-const allDayPackagePrice = $("allDayPackagePrice");
-const allDayPackagePriceNote = $("allDayPackagePriceNote");
-const ceremonyPackagePrice = $("ceremonyPackagePrice");
-const ceremonyPackagePriceNote = $("ceremonyPackagePriceNote");
-const packageSummaryDay = $("packageSummaryDay");
 
 let pageFlip = null;
 let navigationLocked = false;
@@ -2140,598 +2130,98 @@ function buildContents() {
    WEDDING PACKAGE CREATOR
    ========================================================= */
 
-const PACKAGE_BUILDER_STORAGE_KEY =
-  "keswickDiscosWeddingPackage";
-
-let packageBuilderReturnFocus =
-  null;
-
-function formatPackagePrice(
-  price
-) {
-  return `£${Number(price).toLocaleString("en-GB")}`;
-}
-
-function getSelectedWeddingDayBandInput() {
-  return packageBuilderForm?.querySelector(
-    'input[name="weddingDayBand"]:checked'
-  ) || null;
-}
-
-function getWeddingDayBandLabel() {
-  const selected =
-    getSelectedWeddingDayBandInput();
-
-  return selected?.dataset.label ||
-    "";
-}
-
-function getWeddingDayPackagePrice(packageInput) {
-  if (!packageInput) return null;
-
-  // A Monday–Wednesday choice uses the midweek prices.
-  // Thursday–Sunday and bank holidays use standard prices.
-  // Standard prices also apply until a day range is chosen.
-  const dayBand = getSelectedWeddingDayBandInput()?.value;
-  const priceText = dayBand === "midweek"
-    ? packageInput.dataset.priceMidweek
-    : packageInput.dataset.priceThursdaySunday;
-
-  const price = Number(priceText || packageInput.dataset.price);
-  return Number.isFinite(price) && price > 0 ? price : null;
-}
-
-function syncMainPackagePriceDisplays() {
-  const displays = [
-    { value: "evening", priceElement: eveningPackagePrice,
-      noteElement: eveningPackagePriceNote, note: "7pm–midnight" },
-    { value: "all-day", priceElement: allDayPackagePrice,
-      noteElement: allDayPackagePriceNote, note: "Up to 10 consecutive hours" },
-    { value: "ceremony", priceElement: ceremonyPackagePrice,
-      noteElement: ceremonyPackagePriceNote, note: "12 hours • Includes All Day and Evening Wedding Packages" }
-  ];
-
-  displays.forEach(display => {
-    if (!display.priceElement || !display.noteElement) return;
-
-    const input = packageBuilderForm?.querySelector(
-      `input[name="mainPackage"][value="${display.value}"]`
-    );
-    const price = getWeddingDayPackagePrice(input);
-
-    display.priceElement.textContent =
-      price === null ? "Price on request" : formatPackagePrice(price);
-    display.noteElement.textContent = display.note;
-  });
-}
-
-function getSelectedFoamSticksColourInput() {
-  return packageBuilderForm?.querySelector(
-    'input[name="foamSticksColour"]:checked'
-  ) || null;
-}
-
-function getFoamSticksColourLabel() {
-  const selected =
-    getSelectedFoamSticksColourInput();
-
-  return selected?.dataset.label ||
-    selected?.value ||
-    "";
-}
+const PACKAGE_BUILDER_STORAGE_KEY = "keswickDiscosPublicWeddingPackage";
+let packageBuilderReturnFocus = null;
 
 function getSelectedPackageItems() {
-  if (!packageBuilderForm) {
-    return {
-      items: [],
-      total: 0,
-      hasPoa: false,
-      needsDaySelection: false,
-      weddingDayLabel: ""
-    };
-  }
-
+  const form = packageBuilderForm;
+  const main = form?.querySelector('input[name="mainPackage"]:checked');
   const items = [];
-  let total = 0;
-  let hasPoa = false;
-  let needsDaySelection = false;
-
-  const weddingDayLabel =
-    getWeddingDayBandLabel();
-
-  const main =
-    packageBuilderForm.querySelector(
-      'input[name="mainPackage"]:checked'
-    );
-
-  if (main) {
-    let price =
-      Number(
-        main.dataset.price ||
-        0
-      );
-
-    let pricePending =
-      false;
-
-    const dayPrice =
-      getWeddingDayPackagePrice(
-        main
-      );
-
-    if (
-      dayPrice ===
-      null
-    ) {
-      price =
-        null;
-
-      pricePending =
-        true;
-
-      needsDaySelection =
-        true;
-
-    } else {
-      price =
-        dayPrice;
-    }
-
-    items.push({
-      label:
-        main.dataset.label ||
-        main.value,
-      price,
-      poa: false,
-      pricePending
-    });
-
-    if (
-      !pricePending &&
-      typeof price ===
-        "number"
-    ) {
-      total +=
-        price;
-    }
+  if (main) items.push({label: main.dataset.label || main.value});
+  form?.querySelectorAll('input[name="extras"]:checked, input[name="poaExtras"]:checked').forEach(input => {
+    items.push({label: input.dataset.label || input.value});
+  });
+  if (foamSticksSelect?.value) {
+    const option = foamSticksSelect.options[foamSticksSelect.selectedIndex];
+    const colour = form?.querySelector('input[name="foamSticksColour"]:checked');
+    items.push({label: (option.dataset.label || option.textContent.trim()) +
+      (colour ? " — " + (colour.dataset.label || colour.value) : " — colour to be chosen")});
   }
-
-  packageBuilderForm
-    .querySelectorAll(
-      'input[name="extras"]:checked'
-    )
-    .forEach(
-      (input) => {
-        const price =
-          Number(
-            input.dataset.price ||
-            0
-          );
-
-        items.push({
-          label:
-            input.dataset.label ||
-            input.value,
-          price,
-          poa: false
-        });
-
-        total +=
-          price;
-      }
-    );
-
-  if (
-    foamSticksSelect &&
-    foamSticksSelect.value
-  ) {
-    const option =
-      foamSticksSelect.options[
-        foamSticksSelect.selectedIndex
-      ];
-
-    const price =
-      Number(
-        option.dataset.price ||
-        0
-      );
-
-    const colourLabel =
-      getFoamSticksColourLabel();
-
-    const baseLabel =
-      option.dataset.label ||
-      option.textContent.trim();
-
-    items.push({
-      label:
-        colourLabel
-          ? `${baseLabel} — ${colourLabel}`
-          : `${baseLabel} — colour to be chosen`,
-      price,
-      poa: false
-    });
-
-    total +=
-      price;
-  }
-
-  packageBuilderForm
-    .querySelectorAll(
-      'input[name="poaExtras"]:checked'
-    )
-    .forEach(
-      (input) => {
-        items.push({
-          label:
-            input.dataset.label ||
-            input.value,
-          price: null,
-          poa: true
-        });
-
-        hasPoa =
-          true;
-      }
-    );
-
-  return {
-    items,
-    total,
-    hasPoa,
-    needsDaySelection,
-    weddingDayLabel
-  };
+  return {items, hasMain: Boolean(main)};
 }
 
 function buildPackageCopyText() {
-  const selection =
-    getSelectedPackageItems();
-
-  const lines = [
-    "Keswick Discos — Wedding Package",
+  const selection = getSelectedPackageItems();
+  return [
+    "Keswick Discos — My Wedding Package",
     "",
-    `Wedding day range: ${selection.weddingDayLabel || "Not specified"}`,
-    ""
-  ];
-
-  if (
-    selection.items.length ===
-    0
-  ) {
-    lines.push(
-      "No package options selected yet."
-    );
-
-  } else {
-    selection.items.forEach(
-      (item) => {
-        lines.push(
-          item.poa
-            ? `• ${item.label} — Price on request`
-            : item.pricePending
-              ? `• ${item.label} — Choose wedding day for price`
-              : `• ${item.label} — ${formatPackagePrice(item.price)}`
-        );
-      }
-    );
-  }
-
-  lines.push(
-    ""
-  );
-
-  if (
-    selection.needsDaySelection
-  ) {
-    lines.push(
-      "Current fixed-price total: Choose wedding day to calculate"
-    );
-
-  } else {
-    lines.push(
-      `Current fixed-price total: ${formatPackagePrice(selection.total)}`
-    );
-  }
-
-  const payment = getPackagePaymentDetails(selection);
-  if (payment.saving > 0) lines.push("Midweek saving: " + formatPackagePrice(payment.saving));
-  if (payment.hasPackage) {
-    lines.push("Booking deposit: £50", "Remaining fixed-price balance: " + formatPackagePrice(payment.balance));
-  }
-  if (selection.hasPoa) {
-    lines.push(
-      "Plus selected items priced on request."
-    );
-  }
-
-  lines.push(
+    ...selection.items.map(item => "• " + item.label),
     "",
-    "A £50 non-refundable booking deposit secures the wedding date once confirmed and is deducted from the total. Booking terms apply.",
+    "Wedding date:",
+    "Wedding venue:",
     "",
-    "Travel is included within 30 miles of Keswick. Venues further afield may incur a travel supplement.",
-    "",
-    "Please confirm availability and final pricing for my wedding date."
-  );
-
-  return lines.join(
-    "\n"
-  );
+    "Please confirm availability and provide a personalised quotation for my wedding."
+  ].join("\n");
 }
 
 function savePackageBuilderState() {
-  if (!packageBuilderForm) {
-    return;
-  }
-
+  if (!packageBuilderForm) return;
+  const form = packageBuilderForm;
+  const picked = name => form.querySelector('input[name="' + name + '"]:checked')?.value || "";
+  const list = name => [...form.querySelectorAll('input[name="' + name + '"]:checked')].map(input => input.value);
   try {
-    const main =
-      packageBuilderForm.querySelector(
-        'input[name="mainPackage"]:checked'
-      );
-
-    const extras =
-      [...packageBuilderForm.querySelectorAll(
-        'input[name="extras"]:checked'
-      )].map(
-        (input) => input.value
-      );
-
-    const poaExtras =
-      [...packageBuilderForm.querySelectorAll(
-        'input[name="poaExtras"]:checked'
-      )].map(
-        (input) => input.value
-      );
-
-    window.sessionStorage.setItem(
-      PACKAGE_BUILDER_STORAGE_KEY,
-      JSON.stringify({
-        main:
-          main?.value ||
-          "",
-        weddingDayBand:
-          getSelectedWeddingDayBandInput()?.value ||
-          "",
-        extras,
-        poaExtras,
-        foamSticks:
-          foamSticksSelect?.value ||
-          "",
-        foamSticksColour:
-          getSelectedFoamSticksColourInput()?.value ||
-          ""
-      })
-    );
-
-  } catch (error) {
-    console.warn(
-      "Unable to save package creator choices:",
-      error
-    );
-  }
+    sessionStorage.setItem(PACKAGE_BUILDER_STORAGE_KEY, JSON.stringify({
+      main: picked("mainPackage"),
+      extras: list("extras"),
+      special: list("poaExtras"),
+      foam: foamSticksSelect?.value || "",
+      colour: picked("foamSticksColour")
+    }));
+  } catch (_) {}
 }
 
 function restorePackageBuilderState() {
-  if (!packageBuilderForm) {
-    return;
-  }
-
+  if (!packageBuilderForm) return;
   try {
-    const raw =
-      window.sessionStorage.getItem(
-        PACKAGE_BUILDER_STORAGE_KEY
-      );
-
-    if (!raw) {
-      return;
-    }
-
-    const saved =
-      JSON.parse(
-        raw
-      );
-
-    if (saved.main) {
-      const main =
-        packageBuilderForm.querySelector(
-          `input[name="mainPackage"][value="${saved.main}"]`
-        );
-
-      if (main) {
-        main.checked =
-          true;
-      }
-    }
-
-    if (saved.weddingDayBand) {
-      const weddingDayBand =
-        packageBuilderForm.querySelector(
-          `input[name="weddingDayBand"][value="${saved.weddingDayBand}"]`
-        );
-
-      if (weddingDayBand) {
-        weddingDayBand.checked =
-          true;
-      }
-    }
-
-    const extras =
-      new Set(
-        Array.isArray(saved.extras)
-          ? saved.extras
-          : []
-      );
-
-    packageBuilderForm
-      .querySelectorAll(
-        'input[name="extras"]'
-      )
-      .forEach(
-        (input) => {
-          input.checked =
-            extras.has(
-              input.value
-            );
-        }
-      );
-
-    const poaExtras =
-      new Set(
-        Array.isArray(saved.poaExtras)
-          ? saved.poaExtras
-          : []
-      );
-
-    packageBuilderForm
-      .querySelectorAll(
-        'input[name="poaExtras"]'
-      )
-      .forEach(
-        (input) => {
-          input.checked =
-            poaExtras.has(
-              input.value
-            );
-        }
-      );
-
-    if (
-      foamSticksSelect &&
-      typeof saved.foamSticks ===
-        "string"
-    ) {
-      foamSticksSelect.value =
-        saved.foamSticks;
-    }
-
-    if (
-      typeof saved.foamSticksColour ===
-        "string"
-    ) {
-      const savedColour =
-        packageBuilderForm.querySelector(
-          `input[name="foamSticksColour"][value="${saved.foamSticksColour}"]`
-        );
-
-      if (savedColour) {
-        savedColour.checked =
-          true;
-      }
-    }
-
-  } catch (error) {
-    console.warn(
-      "Unable to restore package creator choices:",
-      error
-    );
-  }
-}
-
-function getPackagePaymentDetails(selection) {
-  const main = packageBuilderForm?.querySelector('input[name="mainPackage"]:checked');
-  const hasPackage = Boolean(main) && !selection.needsDaySelection && selection.total >= 50;
-  const standard = Number(main?.dataset.priceThursdaySunday || 0);
-  const midweek = Number(main?.dataset.priceMidweek || 0);
-  const saving = hasPackage && getSelectedWeddingDayBandInput()?.value === "midweek" && standard > 0 && midweek > 0 ? Math.max(0, standard - midweek) : 0;
-  return { hasPackage, saving, balance: hasPackage ? selection.total - 50 : 0 };
+    const raw = sessionStorage.getItem(PACKAGE_BUILDER_STORAGE_KEY);
+    if (!raw) return;
+    const state = JSON.parse(raw);
+    const set = (name, values) => {
+      packageBuilderForm.querySelectorAll('input[name="' + name + '"]').forEach(input => {
+        input.checked = values.includes(input.value);
+      });
+    };
+    set("mainPackage", [state.main]);
+    set("extras", Array.isArray(state.extras) ? state.extras : []);
+    set("poaExtras", Array.isArray(state.special) ? state.special : []);
+    set("foamSticksColour", [state.colour]);
+    if (foamSticksSelect) foamSticksSelect.value = state.foam || "";
+  } catch (_) {}
 }
 
 function updatePackageBuilderSummary() {
-  if (
-    !packageSummaryItems ||
-    !packageSummaryTotal
-  ) {
-    return;
-  }
-
-  const selection =
-    getSelectedPackageItems();
-
-  packageSummaryItems.innerHTML =
-    "";
-
-  selection.items.forEach(
-    (item) => {
-      const row =
-        document.createElement(
-          "li"
-        );
-
-      const label =
-        document.createElement(
-          "span"
-        );
-
-      const price =
-        document.createElement(
-          "strong"
-        );
-
-      label.textContent =
-        item.label;
-
-      price.textContent =
-        item.poa
-          ? "POA"
-          : item.pricePending
-            ? "Choose day"
-            : formatPackagePrice(
-                item.price
-              );
-
-      row.append(
-        label,
-        price
-      );
-
-      packageSummaryItems.appendChild(
-        row
-      );
-    }
-  );
-
+  if (!packageSummaryItems) return;
+  const selection = getSelectedPackageItems();
+  packageSummaryItems.replaceChildren();
+  selection.items.forEach(item => {
+    const li = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = item.label;
+    const tick = document.createElement("strong");
+    tick.textContent = "✓";
+    tick.setAttribute("aria-hidden", "true");
+    li.append(label, tick);
+    packageSummaryItems.appendChild(li);
+  });
   if (packageSummaryEmpty) {
-    packageSummaryEmpty.hidden =
-      selection.items.length >
-      0;
+    packageSummaryEmpty.hidden = selection.hasMain;
+    packageSummaryEmpty.textContent = "Start by choosing your main package.";
   }
-
-  if (packageSummaryDay) {
-    packageSummaryDay.textContent =
-      selection.weddingDayLabel
-        ? `Wedding day range: ${selection.weddingDayLabel}`
-        : "Wedding day range: not specified (optional)";
-  }
-
-  packageSummaryTotal.textContent =
-    selection.needsDaySelection
-      ? "Choose day"
-      : formatPackagePrice(
-          selection.total
-        );
-
-  syncMainPackagePriceDisplays();
-
-  const payment = getPackagePaymentDetails(selection);
-  const savingRow = document.getElementById("packageSavingRow");
-  const savingValue = document.getElementById("packageSavingValue");
-  const breakdown = document.getElementById("packagePaymentBreakdown");
-  const balance = document.getElementById("packageBalanceValue");
-  const mobileTotal = document.getElementById("packageMobileLiveTotal");
-  const mobileValue = document.getElementById("packageMobileTotalValue");
-  if (savingRow) savingRow.hidden = payment.saving <= 0;
-  if (savingValue) savingValue.textContent = formatPackagePrice(payment.saving);
-  if (breakdown) breakdown.hidden = !payment.hasPackage;
-  if (balance) balance.textContent = formatPackagePrice(payment.balance);
-  if (mobileTotal) mobileTotal.hidden = !payment.hasPackage;
-  if (mobileValue) mobileValue.textContent = formatPackagePrice(selection.total) + (selection.hasPoa ? " + POA" : "");
-
-  if (packageSummaryPoa) {
-    packageSummaryPoa.hidden =
-      !selection.hasPoa;
-  }
-
+  if (copyPackageButton) copyPackageButton.disabled = !selection.hasMain;
+  const mobile = document.getElementById("packageMobileLiveTotal");
+  const count = document.getElementById("packageMobileTotalValue");
+  if (mobile) mobile.hidden = selection.items.length === 0;
+  if (count) count.textContent = selection.items.length + " selected";
   savePackageBuilderState();
 }
 
@@ -4350,7 +3840,7 @@ async function renderMobilePdfCanvas(
 // Mobile-only WebP assets; keep the desktop JPG as a fallback and for zoom.
 const mobileImageCache = new Map();
 const mobileImagePending = new Map();
-const mobileImageVersion = "20261207-5";
+const mobileImageVersion = "20261213-public8";
 function mobileImagePath(pageNumber) {
   return `mobile-pages/page${pageNumber}.webp?v=${mobileImageVersion}`;
 }
