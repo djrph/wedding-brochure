@@ -1084,6 +1084,7 @@ function mountMobilePageNode(
     return;
   }
 
+  clearMobileLoadingPreview();
   resetInlineMobileZoom();
   mobilePageHost.replaceChildren(
     createMobilePageSurface(
@@ -3355,190 +3356,12 @@ function primeMobileThumbnailPage(pageNumber) {
   return prepareMobileFallbackImage(clampPageNumber(pageNumber)).catch(() => null);
 }
 
-async function navigateMobileThumbnailPage(
-  pageNumber
-) {
-  if (
-    !isMobileViewer ||
-    !mobilePageHost ||
-    isImageZoomOpen()
-  ) {
-    return false;
-  }
-
-  const safePage =
-    clampPageNumber(
-      pageNumber
-    );
-
-  if (
-    safePage === mobileCurrentPage &&
-    safePage === mobileRequestedPage
-  ) {
-    closeMobileThumbnailTray(
-      false
-    );
-
-    return true;
-  }
-
-  if (
-    mobileNavigationTimer
-  ) {
-    window.clearTimeout(
-      mobileNavigationTimer
-    );
-
-    mobileNavigationTimer =
-      null;
-  }
-
-  cancelMobileWarm();
-
-  const existingPrime =
-    mobileThumbnailPrimePromises.get(
-      safePage
-    ) ||
-    null;
-
-  if (
-    !existingPrime
-  ) {
-    cancelActiveMobilePdfWork();
-  }
-
-  mobileLastDirection =
-    safePage >= mobileCurrentPage
-      ? 1
-      : -1;
-
-  mobileRequestedPage =
-    safePage;
-
-  const requestId =
-    ++mobileNavigationRequestId;
-
-  closeMobileThumbnailTray(
-    false
-  );
-
-  const cached = mobileImageCache.get(safePage) || getCachedMobileCanvas(safePage);
-
-  if (cached) {
-    mountMobilePageNode(
-      safePage,
-      cached
-    );
-
-  } else {
-    resetInlineMobileZoom();
-    mobilePageHost.replaceChildren(
-      createMobileThumbnailPreview(
-        safePage
-      )
-    );
-  }
-
-  mobileCurrentPage =
-    safePage;
-
-  updateInterface(
-    safePage - 1
-  );
-
-  updateUrlPage(
-    safePage
-  );
-
-  playPageTurnSound();
-
-  if (cached) {
-    scheduleMobileWarmAround(
-      safePage,
-      mobileLastDirection
-    );
-
-    return true;
-  }
-
-  let preparedNode =
-    null;
-
-  try {
-    if (
-      safePage === 1
-    ) {
-      preparedNode =
-        await prepareMobileCover();
-
-    } else if (
-      isDirectImagePage(
-        safePage
-      )
-    ) {
-      preparedNode =
-        await prepareMobileFallbackImage(
-          safePage
-        );
-
-    } else {
-      if (
-        existingPrime
-      ) {
-        preparedNode =
-          await existingPrime;
-      }
-
-      if (
-        !preparedNode &&
-        requestId ===
-          mobileNavigationRequestId &&
-        safePage ===
-          mobileRequestedPage
-      ) {
-        preparedNode =
-          await prepareMobilePdfWithFallback(
-            safePage,
-            requestId
-          );
-      }
-    }
-
-  } catch (error) {
-    if (
-      requestId ===
-      mobileNavigationRequestId
-    ) {
-      console.warn(
-        `Unable to sharpen thumbnail destination page ${safePage}:`,
-        error
-      );
-    }
-
-    return false;
-  }
-
-  if (
-    !preparedNode ||
-    requestId !==
-      mobileNavigationRequestId ||
-    safePage !==
-      mobileRequestedPage
-  ) {
-    return false;
-  }
-
-  mountMobilePageNode(
-    safePage,
-    preparedNode
-  );
-
-  scheduleMobileWarmAround(
-    safePage,
-    mobileLastDirection
-  );
-
-  return true;
+async function navigateMobileThumbnailPage(pageNumber) {
+  if (!isMobileViewer || !mobilePageHost || isImageZoomOpen()) return false;
+  const safePage=clampPageNumber(pageNumber);
+  closeMobileThumbnailTray(false);
+  if(safePage===mobileCurrentPage && safePage===mobileRequestedPage)return true;
+  return showMobilePage(safePage,false,true);
 }
 
 
@@ -3602,7 +3425,7 @@ function zoomInlineAt(scale,fx,fy) {
 }
 function mobileInlineZoomReady() {
   const img = mobilePageHost?.querySelector("img");
-  return !!(img?.naturalWidth && img.naturalHeight && !img.classList.contains("mobile-page-preview"));
+  return !mobileLoadingPreview && !!(img?.naturalWidth && img.naturalHeight && !img.classList.contains("mobile-page-preview"));
 }
 function initialiseInlineMobileGestures() {
   const frame = mobilePageFrame;
@@ -3982,31 +3805,72 @@ const mobileImageVersion = "20261213-public11";
 function mobileImagePath(pageNumber) {
   return `mobile-pages/page${pageNumber}.webp?v=${mobileImageVersion}`;
 }
-async function prepareMobileFallbackImage(pageNumber, background = false) {
-  const cached = mobileImageCache.get(pageNumber);
-  if (cached) {
+// Keep mobile image loads bounded. A foreground swipe promotes a pending prefetch.
+function loadMobileImageWithin(image,source,timeoutMs) {
+  return new Promise((resolve,reject)=>{
+    let done=false, timer=null;
+    const cleanup=()=>{
+      if(timer!==null)window.clearTimeout(timer);
+      image.removeEventListener("load",loaded);
+      image.removeEventListener("error",failed);
+    };
+    const finish=(error)=>{
+      if(done)return;
+      done=true;cleanup();
+      if(error){image.removeAttribute("src");reject(error);}
+      else resolve(image);
+    };
+    const loaded=()=>image.naturalWidth>0?finish():finish(new Error("Image has no usable dimensions: "+source));
+    const failed=()=>finish(new Error("Unable to load "+source));
+    image.addEventListener("load",loaded);
+    image.addEventListener("error",failed);
+    timer=window.setTimeout(()=>finish(new Error("Image request timed out: "+source)),timeoutMs);
+    image.src=source;
+    if(image.complete)queueMicrotask(()=>{if(!done){if(image.naturalWidth>0)loaded();else failed();}});
+  });
+}
+function makeMobileImage(pageNumber,priority) {
+  const image=new Image();
+  image.className="mobile-page-image";
+  image.alt=getPageTitle(pageNumber)+" — Keswick Discos Wedding Brochure";
+  image.decoding="async";
+  image.loading="eager";
+  image.fetchPriority=priority;
+  image.draggable=false;
+  return image;
+}
+async function prepareMobileFallbackImage(pageNumber,background=false) {
+  const cached=mobileImageCache.get(pageNumber);
+  if(cached){
     mobileImageCache.delete(pageNumber);
-    mobileImageCache.set(pageNumber, cached);
+    mobileImageCache.set(pageNumber,cached);
     return cached;
   }
-  if (mobileImagePending.has(pageNumber)) return mobileImagePending.get(pageNumber);
-  const image = new Image();
-  image.className = "mobile-page-image";
-  image.alt = getPageTitle(pageNumber) + " — Keswick Discos Wedding Brochure";
-  image.decoding = "async";
-  image.loading = "eager";
-  image.fetchPriority = background ? "low" : "high";
-  image.draggable = false;
-  const pending = (async () => {
-    try { await waitForReadyImage(image, mobileImagePath(pageNumber)); }
-    catch (error) { await waitForReadyImage(image, imagePath(pageNumber)); }
-    mobileImageCache.set(pageNumber, image);
-    while (mobileImageCache.size > 5) mobileImageCache.delete(mobileImageCache.keys().next().value);
-    return image;
+  const existing=mobileImagePending.get(pageNumber);
+  if(existing){
+    if(!background){
+      existing.foreground=true;
+      existing.image.fetchPriority="high";
+    }
+    return existing.promise;
+  }
+  const entry={foreground:!background,image:makeMobileImage(pageNumber,background?"auto":"high"),promise:null};
+  const work=(async()=>{
+    try {
+      await loadMobileImageWithin(entry.image,mobileImagePath(pageNumber),6000);
+    } catch(error) {
+      if(!entry.foreground)throw error;
+      entry.image=makeMobileImage(pageNumber,"high");
+      await loadMobileImageWithin(entry.image,imagePath(pageNumber),7000);
+    }
+    mobileImageCache.set(pageNumber,entry.image);
+    while(mobileImageCache.size>5)mobileImageCache.delete(mobileImageCache.keys().next().value);
+    return entry.image;
   })();
-  mobileImagePending.set(pageNumber, pending);
-  try { return await pending; }
-  finally { if (mobileImagePending.get(pageNumber) === pending) mobileImagePending.delete(pageNumber); }
+  entry.promise=work;
+  mobileImagePending.set(pageNumber,entry);
+  try{return await work;}
+  finally{if(mobileImagePending.get(pageNumber)===entry)mobileImagePending.delete(pageNumber);}
 }
 
 async function prepareMobilePdfWithFallback(
@@ -4177,6 +4041,34 @@ async function primeMobilePdfPage(
   }
 }
 
+// Keep the existing readable page visible until the delayed preview is ready.
+// The preview does not change the committed page or enable zoom/hotspots.
+let mobileLoadingPreview=null;
+function clearMobileLoadingPreview(){
+  if(mobileLoadingPreview){
+    mobileLoadingPreview.remove();
+    mobileLoadingPreview=null;
+  }
+}
+function scheduleMobileLoadingPreview(pageNumber,requestId){
+  if(!mobilePageFrame || pageNumber===mobileCurrentPage)return null;
+  return window.setTimeout(()=>{
+    if(requestId!==mobileNavigationRequestId || pageNumber!==mobileRequestedPage)return;
+    const image=new Image();
+    image.className="mobile-loading-preview";
+    image.alt="Loading "+getPageTitle(pageNumber);
+    image.fetchPriority="high";
+    image.decoding="async";
+    image.onload=()=>{
+      if(requestId!==mobileNavigationRequestId || pageNumber!==mobileRequestedPage || pageNumber===mobileCurrentPage || isImageZoomOpen() || inlineZoom.scale>1)return;
+      clearMobileLoadingPreview();
+      mobileLoadingPreview=image;
+      mobilePageFrame.appendChild(image);
+    };
+    image.src=thumbnailPath(pageNumber);
+  },350);
+}
+
 async function commitMobilePageRequest(
   pageNumber,
   requestId,
@@ -4202,6 +4094,8 @@ async function commitMobilePageRequest(
       `Loading page ${safePage}…`;
   }
 
+  clearMobileLoadingPreview();
+  const previewTimer = initial ? null : scheduleMobileLoadingPreview(safePage,requestId);
   let preparedNode =
     null;
 
@@ -4226,23 +4120,16 @@ async function commitMobilePageRequest(
       error
     );
 
-    if (
-      requestId ===
-        mobileNavigationRequestId &&
-      pageStatus
-    ) {
+    if (requestId === mobileNavigationRequestId) {
+      clearMobileLoadingPreview();
       mobileRequestedPage = mobileCurrentPage;
-      pageStatus.textContent =
-        `Page ${mobileCurrentPage} of ${totalPages}`;
+      if (pageStatus) pageStatus.textContent = `Page ${safePage} could not load — swipe again to retry`;
+      scheduleMobileWarmAround(mobileCurrentPage,mobileLastDirection);
     }
-
-    if (
-      initial
-    ) {
-      throw error;
-    }
-
+    if (initial) throw error;
     return false;
+  } finally {
+    if (previewTimer !== null) window.clearTimeout(previewTimer);
   }
 
   if (
@@ -4308,6 +4195,7 @@ async function showMobilePage(
   initial = false,
   playSound = false
 ) {
+  clearMobileLoadingPreview();
   resetInlineMobileZoom();
   const safePage =
     clampPageNumber(
@@ -4361,6 +4249,7 @@ function queueMobileRelativeNavigation(
     return;
   }
 
+  clearMobileLoadingPreview();
   resetInlineMobileZoom();
   const basePage =
     clampPageNumber(
@@ -5897,7 +5786,11 @@ async function openImageZoomViewer() {
     return;
   }
 
-  if (isMobileViewer) resetInlineMobileZoom();
+  if (isMobileViewer) {
+    clearMobileLoadingPreview();
+    resetInlineMobileZoom();
+    freezeMobileNavigationForZoom();
+  }
   closeMobileThumbnailTray(
     true
   );
