@@ -3707,3 +3707,23 @@ body.fullscreen-mode
 .public-wedding-day-grid .package-choice-card:last-child { grid-column: 1 / -1; }
 .public-wedding-day-summary { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(215,182,111,.32); border-radius: 10px; color: #e2cca0; font-size: .9rem; line-height: 1.5; }
 @media (max-width: 480px) { .public-wedding-day-grid { grid-template-columns: 1fr; } }
+
+/* Mobile inline pinch-to-zoom and custom pan controls. Desktop remains unchanged. */
+.mobile-viewer-mode .mobile-page-frame { touch-action:none; overscroll-behavior:contain; isolation:isolate; }
+.mobile-viewer-mode .mobile-page-host { transform-origin:center center; }
+.mobile-viewer-mode .mobile-inline-zoomed .mobile-page-host { will-change:transform; }
+.mobile-viewer-mode .mobile-inline-pan-x,
+.mobile-viewer-mode .mobile-inline-pan-y {
+  position:absolute; z-index:50; margin:0; accent-color:#d7b66f;
+  touch-action:none; opacity:.94; cursor:pointer; background:rgba(18,15,10,.76);
+  border-radius:12px; box-shadow:0 0 0 1px rgba(215,182,111,.45);
+}
+.mobile-viewer-mode .mobile-inline-pan-x { left:12px; right:34px; bottom:6px; width:calc(100% - 46px); height:22px; }
+.mobile-viewer-mode .mobile-inline-pan-y { top:44px; right:6px; bottom:34px; height:calc(100% - 78px); width:22px; writing-mode:vertical-lr; direction:ltr; }
+.mobile-viewer-mode .mobile-inline-reset { position:absolute; top:6px; right:6px; z-index:51; padding:8px 12px; background:rgba(12,12,12,.88); color:#e4c98e; border:1px solid #b7975a; border-radius:8px; font:600 12px/1.2 system-ui,sans-serif; touch-action:manipulation; }
+.mobile-viewer-mode .mobile-inline-pan-x[hidden],
+.mobile-viewer-mode .mobile-inline-pan-y[hidden],
+.mobile-viewer-mode .mobile-inline-reset[hidden] { display:none !important; }
+.mobile-viewer-mode .image-zoom-scroll.is-zoomed { scrollbar-width:thin; scrollbar-color:#d7b66f #17130d; }
+.mobile-viewer-mode .image-zoom-scroll.is-zoomed::-webkit-scrollbar { display:block; width:7px; height:7px; }
+.mobile-viewer-mode .image-zoom-scroll.is-zoomed::-webkit-scrollbar-thumb { background:#d7b66f; border-radius:5px; }
