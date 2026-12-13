@@ -17,7 +17,7 @@
   <meta property="og:description" content="Explore wedding entertainment packages, personalised music, lighting, extras and inspiration from Keswick Discos.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://brochure.keswickdiscos.co.uk/">
-  <meta property="og:image" content="https://brochure.keswickdiscos.co.uk/pages/page1.jpg?v=20261207-4">
+  <meta property="og:image" content="https://brochure.keswickdiscos.co.uk/pages/page1.jpg?v=20261213-public8">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1447">
   <meta property="og:image:height" content="2048">
@@ -28,16 +28,16 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Keswick Discos Wedding DJ Brochure">
   <meta name="twitter:description" content="Explore the interactive Keswick Discos wedding entertainment brochure for Cumbria and the Lake District.">
-  <meta name="twitter:image" content="https://brochure.keswickdiscos.co.uk/pages/page1.jpg?v=20261207-4">
+  <meta name="twitter:image" content="https://brochure.keswickdiscos.co.uk/pages/page1.jpg?v=20261213-public8">
 
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preload" as="image" href="pages/page1.jpg?v=20261207-4" fetchpriority="high" media="(min-width: 701px)">
-  <link rel="preload" as="image" href="mobile-pages/page1.webp?v=20261207-5" fetchpriority="high" media="(max-width: 700px)">
-  <link rel="stylesheet" href="style.css?v=20261211-1">
+  <link rel="preload" as="image" href="pages/page1.jpg?v=20261213-public8" fetchpriority="high" media="(min-width: 701px)">
+  <link rel="preload" as="image" href="mobile-pages/page1.webp?v=20261213-public8" fetchpriority="high" media="(max-width: 700px)">
+  <link rel="stylesheet" href="style.css?v=20261213-public8">
 
   <script defer src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script defer src="script.js?v=20261211-1"></script>
+  <script defer src="script.js?v=20261213-public8"></script>
 </head>
 
 <body>
@@ -315,9 +315,9 @@
           <p class="eyebrow">CREATE YOUR WEDDING PACKAGE</p>
           <h2 id="packageBuilderTitle">Build your perfect celebration</h2>
           <p id="packageBuilderIntro">
-            Choose a main wedding package, add any extras you love, and see your package build instantly.
+            Choose your entertainment and favourite extras, then request a personalised quotation.
           </p>
-          <div class="package-mobile-live-total" id="packageMobileLiveTotal" hidden><span>Package total</span><strong id="packageMobileTotalValue">£0</strong></div>
+          <div class="package-mobile-live-total" id="packageMobileLiveTotal" hidden><span>Your selections</span><strong id="packageMobileTotalValue" aria-live="polite">0 selected</strong></div>
         </div>
 
         <button
@@ -332,74 +332,11 @@
 
       <form id="packageBuilderForm" class="package-builder-layout">
         <div class="package-builder-choices">
-          <section class="package-builder-section" aria-labelledby="weddingDayHeading">
-            <div class="package-builder-section-heading">
-              <span class="package-builder-step">1</span>
-              <div>
-                <h3 id="weddingDayHeading">When is your wedding?</h3>
-                <p>Choose your wedding day to see your package prices. Bank holidays are charged at standard rates.</p>
-              </div>
-            </div>
-
-            <div class="package-mobile-pricing-strip" aria-label="Wedding package prices by day">
-              <span>
-                <small>Thursday–Sunday</small>
-                <strong>Standard prices</strong>
-                <span class="package-pricing-lines">
-                  <b>Evening £479</b>
-                  <b>All Day £725</b>
-                  <b>Ceremony Package £825</b>
-                </span>
-                <small>Includes bank holidays</small>
-              </span>
-              <span class="package-midweek-pricing">
-                <small>Monday–Wednesday</small>
-                <strong>Midweek savings</strong>
-                <span class="package-pricing-lines">
-                  <b>Evening £449 <em>Save £30</em></b>
-                  <b>All Day £675 <em>Save £50</em></b>
-                  <b>Ceremony £775 <em>Save £50</em></b>
-                </span>
-                <small>Excludes bank holidays</small>
-              </span>
-            </div>
-
-            <div class="package-choice-grid package-day-grid">
-              <label class="package-choice-card package-choice-card-extra">
-                <input
-                  type="radio"
-                  name="weddingDayBand"
-                  value="thursday-sunday"
-                  data-label="Thursday–Sunday / bank holiday"
-                  checked
-                >
-                <span class="package-choice-card-body">
-                  <strong>Thursday–Sunday</strong>
-                  <small>Standard prices · also applies to bank holidays</small>
-                  <span class="package-choice-price">Evening from £479</span>
-                </span>
-              </label>
-              <label class="package-choice-card package-choice-card-extra">
-                <input
-                  type="radio"
-                  name="weddingDayBand"
-                  value="midweek"
-                  data-label="Monday–Wednesday"
-                >
-                <span class="package-choice-card-body">
-                  <strong>Monday–Wednesday</strong>
-                  <small>Save £30–£50 on your main package · excludes bank holidays</small>
-                  <span class="package-choice-price">Evening from £449</span>
-                </span>
-              </label>
-            </div>
-
-            <p class="package-travel-note"><strong>Secure your wedding date with a £50 booking deposit</strong>, deducted from your total. Travel is included within 30 miles of Keswick.</p>
-          </section>
+          
 
           <section class="package-builder-section" aria-labelledby="mainPackageHeading">
             <div class="package-builder-section-heading">
-              <span class="package-builder-step">2</span>
+              <span class="package-builder-step">1</span>
               <div>
                 <h3 id="mainPackageHeading">Choose your main package</h3>
                 <p>Select one package to start building your celebration.</p>
@@ -413,15 +350,11 @@
                   name="mainPackage"
                   value="evening"
                   data-label="Evening Wedding Package"
-                  data-price="479"
-                  data-price-midweek="449"
-                  data-price-thursday-sunday="479"
                 >
                 <span class="package-choice-card-body">
                   <strong>Evening Wedding</strong>
-                  <small id="eveningPackagePriceNote">7pm–midnight</small>
+                  <small >7pm–midnight</small>
                   <small class="package-card-description">From your first dance to the last song of the night.</small>
-                  <span id="eveningPackagePrice" class="package-choice-price">£479</span>
                 </span>
               </label>
 
@@ -431,16 +364,12 @@
                   name="mainPackage"
                   value="all-day"
                   data-label="All Day Wedding Package"
-                  data-price="725"
-                  data-price-midweek="675"
-                  data-price-thursday-sunday="725"
                 >
                 <span class="package-choice-card-body">
                   <span class="package-popular-label">POPULAR CHOICE</span>
                   <strong>All Day Wedding</strong>
-                  <small id="allDayPackagePriceNote">Up to 10 consecutive hours</small>
+                  <small >Up to 10 consecutive hours</small>
                   <small class="package-card-description">From your wedding breakfast and speeches to the evening party.</small>
-                  <span id="allDayPackagePrice" class="package-choice-price">£725</span>
                 </span>
               </label>
 
@@ -450,15 +379,11 @@
                   name="mainPackage"
                   value="ceremony"
                   data-label="Ceremony Package — 12 hours, includes All Day and Evening Wedding Packages"
-                  data-price="825"
-                  data-price-midweek="775"
-                  data-price-thursday-sunday="825"
                 >
                 <span class="package-choice-card-body">
                   <strong>Ceremony Package</strong>
-                  <small id="ceremonyPackagePriceNote">12 hours • Includes All Day and Evening Wedding Packages</small>
+                  <small >12 hours • Includes All Day and Evening Wedding Packages</small>
                   <small class="package-card-description">Music from your ceremony right through to the final dance.</small>
-                  <span id="ceremonyPackagePrice" class="package-choice-price">£825</span>
                 </span>
               </label>
             </div>
@@ -466,7 +391,7 @@
 
           <section class="package-builder-section" aria-labelledby="extrasHeading">
             <div class="package-builder-section-heading">
-              <span class="package-builder-step">3</span>
+              <span class="package-builder-step">2</span>
               <div>
                 <h3 id="extrasHeading">Add your extras</h3>
                 <p>Pick as many as you like. You can change them at any time.</p>
@@ -480,12 +405,10 @@
                   name="extras"
                   value="rustic-booth"
                   data-label="Rustic DJ Booth"
-                  data-price="95"
                 >
                 <span class="package-choice-card-body">
                   <strong>Rustic DJ Booth</strong>
                   <small class="package-card-description">A natural fit for barn and countryside weddings.</small>
-                  <span class="package-choice-price">+ £95</span>
                 </span>
               </label>
 
@@ -495,12 +418,10 @@
                   name="extras"
                   value="uplighting"
                   data-label="Mood Uplighting"
-                  data-price="79"
                 >
                 <span class="package-choice-card-body">
                   <strong>Mood Uplighting</strong>
                   <small>10 uplights to complement your wedding colours.</small>
-                  <span class="package-choice-price">+ £79</span>
                 </span>
               </label>
 
@@ -510,12 +431,10 @@
                   name="extras"
                   value="karaoke"
                   data-label="Wedding Karaoke"
-                  data-price="95"
                 >
                 <span class="package-choice-card-body">
                   <strong>Wedding Karaoke</strong>
                   <small class="package-card-description">Give your guests their moment on the mic.</small>
-                  <span class="package-choice-price">+ £95</span>
                 </span>
               </label>
             </div>
@@ -531,10 +450,10 @@
                   <span>Quantity</span>
                   <select id="foamSticksSelect" name="foamSticks">
                     <option value="">None</option>
-                    <option value="30" data-label="30 Personalised LED Foam Sticks" data-price="79">30 sticks — £79</option>
-                    <option value="40" data-label="40 Personalised LED Foam Sticks" data-price="89">40 sticks — £89</option>
-                    <option value="50" data-label="50 Personalised LED Foam Sticks" data-price="95">50 sticks — £95</option>
-                    <option value="60" data-label="60 Personalised LED Foam Sticks" data-price="105">60 sticks — £105</option>
+                    <option value="30" data-label="30 Personalised LED Foam Sticks">30 sticks</option>
+                    <option value="40" data-label="40 Personalised LED Foam Sticks">40 sticks</option>
+                    <option value="50" data-label="50 Personalised LED Foam Sticks">50 sticks</option>
+                    <option value="60" data-label="60 Personalised LED Foam Sticks">60 sticks</option>
                   </select>
                 </label>
 
@@ -597,10 +516,10 @@
 
           <section class="package-builder-section" aria-labelledby="premiumHeading">
             <div class="package-builder-section-heading">
-              <span class="package-builder-step">4</span>
+              <span class="package-builder-step">3</span>
               <div>
                 <h3 id="premiumHeading">Add something extra special</h3>
-                <p>These options are priced individually, so I’ll confirm them with your enquiry.</p>
+                <p>Choose any special experiences you would love to include. Availability will be confirmed with your enquiry.</p>
               </div>
             </div>
 
@@ -611,12 +530,10 @@
                   name="poaExtras"
                   value="dj-sax"
                   data-label="DJ & Sax"
-                  data-poa="true"
                 >
                 <span class="package-choice-card-body">
                   <strong>DJ &amp; Sax</strong>
                   <small class="package-card-description">Live saxophone alongside your DJ set.</small>
-                  <span class="package-choice-price">Price on request</span>
                 </span>
               </label>
 
@@ -626,13 +543,11 @@
                   name="poaExtras"
                   value="silent-disco"
                   data-label="Silent Disco (Coming 2027)"
-                  data-poa="true"
                 >
                 <span class="package-choice-card-body">
                   <strong>Silent Disco</strong>
                   <small>Coming 2027</small>
                   <small class="package-card-description">A unique party experience with wireless headphones.</small>
-                  <span class="package-choice-price">Price on request</span>
                 </span>
               </label>
 
@@ -642,72 +557,29 @@
                   name="poaExtras"
                   value="cold-sparks"
                   data-label="Cold Spark Experience (Coming 2027)"
-                  data-poa="true"
                 >
                 <span class="package-choice-card-body">
                   <strong>Cold Spark Experience</strong>
                   <small>Coming 2027</small>
                   <small class="package-card-description">A sparkling effect for those special moments.</small>
-                  <span class="package-choice-price">Price on request</span>
                 </span>
               </label>
             </div>
           </section>
         </div>
 
-        <aside class="package-summary" aria-labelledby="packageSummaryTitle">
+        <aside id="venuePackageSummary" class="package-summary" aria-labelledby="packageSummaryTitle">
           <div class="package-summary-inner">
-            <p class="eyebrow">YOUR PACKAGE</p>
+            <p class="eyebrow">YOUR PERSONALISED PACKAGE</p>
             <h3 id="packageSummaryTitle">Your wedding entertainment</h3>
-
-            <p id="packageSummaryDay" class="package-summary-day">
-              Wedding day range: not specified (optional)
-            </p>
-
-            <div id="packageSummaryEmpty" class="package-summary-empty">
-              Start by choosing your main package.
-            </div>
-
-            <ul id="packageSummaryItems" class="package-summary-items"></ul>
-
-            <div id="packageSavingRow" class="package-saving-row" hidden><span>Your midweek saving</span><strong id="packageSavingValue">£0</strong></div>
-            <div class="package-summary-total">
-              <span>Your package total</span>
-              <strong id="packageSummaryTotal" aria-live="polite">£0</strong>
-            </div>
-            <div id="packagePaymentBreakdown" class="package-payment-breakdown" hidden>
-              <div><span>Booking deposit</span><strong>£50</strong></div>
-              <div><span>Remaining fixed-price balance</span><strong id="packageBalanceValue">£0</strong></div>
-            </div>
-
-            <p id="packageSummaryPoa" class="package-summary-poa" hidden>
-              Plus selected items priced on request.
-            </p>
-
-            <p class="package-summary-note">
-              No obligation to book. A £50 non-refundable booking deposit secures your date once confirmed and is deducted from your total. Travel beyond 30 miles, any extras priced on request, availability and final pricing will be confirmed before booking. Booking terms apply.
-            </p>
-
+            <div id="packageSummaryEmpty" class="package-summary-empty">Start by choosing your main package.</div>
+            <ul id="packageSummaryItems" class="package-summary-items" aria-live="polite"></ul>
+            <p class="package-summary-note">No obligation to book. Tell me your wedding date and venue for a personalised quotation. Travel is included within 30 miles of Keswick; any additional travel costs, availability and booking details will be confirmed before booking.</p>
             <div class="package-summary-actions">
-              <a
-                id="packageEnquireButton"
-                class="package-action-primary"
-                href="https://www.keswickdiscos.co.uk/contact"
-                target="_blank"
-                rel="noopener"
-              >
-                Check availability
-              </a>
-
-              <button id="copyPackageButton" type="button" class="package-action-secondary">
-                Copy my wedding package
-              </button>
-
-              <button id="resetPackageButton" type="button" class="package-action-reset">
-                Reset choices
-              </button>
+              <a id="packageEnquireButton" class="package-action-primary" href="https://www.keswickdiscos.co.uk/contact" target="_blank" rel="noopener">Request a personalised quote</a>
+              <button id="copyPackageButton" type="button" class="package-action-secondary" disabled>Copy my wedding package</button>
+              <button id="resetPackageButton" type="button" class="package-action-reset">Reset choices</button>
             </div>
-
             <div id="packageCopyStatus" class="package-copy-status" aria-live="polite"></div>
           </div>
         </aside>
