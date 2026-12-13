@@ -33,10 +33,10 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preload" as="image" href="pages/page1.jpg?v=20261213-public11" fetchpriority="high" media="(min-width: 701px)">
   <link rel="preload" as="image" href="mobile-pages/page1.webp?v=20261213-public11" fetchpriority="high" media="(max-width: 700px)">
-  <link rel="stylesheet" href="style.css?v=20261213-public13">
+  <link rel="stylesheet" href="style.css?v=20261213-public15">
 
   <script defer src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
-  <script defer src="script.js?v=20261213-public13"></script>
+  <script defer src="script.js?v=20261213-public15"></script>
 </head>
 
 <body>
@@ -176,6 +176,11 @@
         Zoom to look closer
       </button>
 
+      <a id="mobilePdfDownload" href="Keswick-Discos-Wedding-Brochure.pdf" download="Keswick-Discos-Wedding-Brochure.pdf" type="application/pdf" aria-label="Download wedding brochure as PDF" title="Download wedding brochure (PDF)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        <span>PDF</span>
+      </a>
+
       <button type="button" id="moreButton" aria-controls="morePanel">
         More
       </button>
@@ -223,6 +228,7 @@
         <button id="shareButton" type="button">Share this page</button>
         <button id="soundButton" type="button">Sound: off</button>
         <button id="resetReadingButton" type="button">Forget saved page</button>
+        <a class="offline-pdf-download" href="Keswick-Discos-Wedding-Brochure.pdf" download="Keswick-Discos-Wedding-Brochure.pdf" type="application/pdf">Download wedding brochure (PDF)<small>Save to your device and read offline · 8.1 MB</small></a>
       </div>
     </section>
 
