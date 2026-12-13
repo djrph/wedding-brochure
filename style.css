@@ -3745,3 +3745,30 @@ body.fullscreen-mode
     grid-template-columns:37px minmax(38px,1fr) minmax(66px,1.5fr) minmax(38px,1fr) 37px;
   }
 }
+
+/* Downloadable offline PDF — only fetched when requested. */
+.option-grid .offline-pdf-download { grid-column:1 / -1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:56px; box-sizing:border-box; padding:12px 10px; text-align:center; text-decoration:none; color:var(--gold-light,#dec38c); background:rgba(215,182,111,.08); border:1px solid rgba(215,182,111,.46); border-radius:12px; font-weight:700; font-size:13px; }
+.option-grid .offline-pdf-download small { color:inherit; opacity:.8; font-size:11px; font-weight:400; line-height:1.4; }
+.option-grid .offline-pdf-download:hover,.option-grid .offline-pdf-download:focus-visible { background:rgba(215,182,111,.16); outline:2px solid var(--gold-light,#dec38c); outline-offset:2px; }
+
+/* Mobile shortcut: download PDF in the old zoom control's position. */
+#mobilePdfDownload { display:none; }
+.mobile-viewer-mode #mobilePdfDownload {
+  display:flex; align-items:center; justify-content:center; flex-direction:column; gap:1px;
+  box-sizing:border-box; min-width:0; min-height:40px; padding:2px 3px;
+  color:var(--gold-light,#dec38c); text-decoration:none; font-size:10px; line-height:1.1;
+  font-weight:700; border:1px solid rgba(215,182,111,.32); border-radius:12px;
+  background:rgba(215,182,111,.06); -webkit-tap-highlight-color:transparent;
+}
+.mobile-viewer-mode #mobilePdfDownload:focus-visible { outline:2px solid var(--gold-light,#dec38c); outline-offset:1px; }
+@media (max-width:700px) {
+  .mobile-viewer-mode .control-bar {
+    grid-template-columns:39px minmax(38px,1fr) minmax(62px,1.25fr) minmax(39px,1fr) minmax(38px,1fr) 39px;
+  }
+}
+@media (max-width:380px) {
+  .mobile-viewer-mode .control-bar {
+    grid-template-columns:37px minmax(33px,1fr) minmax(55px,1.25fr) minmax(36px,1fr) minmax(33px,1fr) 37px;
+  }
+  .mobile-viewer-mode #mobilePdfDownload { font-size:9px; padding:2px 1px; }
+}
