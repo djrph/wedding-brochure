@@ -3727,3 +3727,21 @@ body.fullscreen-mode
 .mobile-viewer-mode .image-zoom-scroll.is-zoomed { scrollbar-width:thin; scrollbar-color:#d7b66f #17130d; }
 .mobile-viewer-mode .image-zoom-scroll.is-zoomed::-webkit-scrollbar { display:block; width:7px; height:7px; }
 .mobile-viewer-mode .image-zoom-scroll.is-zoomed::-webkit-scrollbar-thumb { background:#d7b66f; border-radius:5px; }
+
+/* Temporary mobile preview while the full-resolution page loads. */
+.mobile-viewer-mode .mobile-loading-preview { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#080808; z-index:25; pointer-events:none; user-select:none; }
+
+/* Mobile only: pinch and double-tap replace the bottom zoom button.
+   Keep the desktop zoom control and its existing enlarged viewer. */
+.mobile-viewer-mode #zoomButton { display:none !important; }
+@media (max-width:700px) {
+  .mobile-viewer-mode .control-bar {
+    grid-template-columns:39px minmax(44px,1fr) minmax(76px,1.5fr) minmax(44px,1fr) 39px;
+  }
+  .mobile-viewer-mode .control-bar .page-status { font-size:10px; }
+}
+@media (max-width:380px) {
+  .mobile-viewer-mode .control-bar {
+    grid-template-columns:37px minmax(38px,1fr) minmax(66px,1.5fr) minmax(38px,1fr) 37px;
+  }
+}
