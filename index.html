@@ -17,7 +17,7 @@
   <meta property="og:description" content="Explore wedding entertainment packages, personalised music, lighting, extras and inspiration from Keswick Discos.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://brochure.keswickdiscos.co.uk/">
-  <meta property="og:image" content="https://brochure.keswickdiscos.co.uk/pages/page1.jpg?v=20261213-public8">
+  <meta property="og:image" content="https://brochure.keswickdiscos.co.uk/pages/page1.jpg?v=20261213-public10">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1447">
   <meta property="og:image:height" content="2048">
@@ -28,16 +28,16 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Keswick Discos Wedding DJ Brochure">
   <meta name="twitter:description" content="Explore the interactive Keswick Discos wedding entertainment brochure for Cumbria and the Lake District.">
-  <meta name="twitter:image" content="https://brochure.keswickdiscos.co.uk/pages/page1.jpg?v=20261213-public8">
+  <meta name="twitter:image" content="https://brochure.keswickdiscos.co.uk/pages/page1.jpg?v=20261213-public10">
 
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preload" as="image" href="pages/page1.jpg?v=20261213-public8" fetchpriority="high" media="(min-width: 701px)">
-  <link rel="preload" as="image" href="mobile-pages/page1.webp?v=20261213-public8" fetchpriority="high" media="(max-width: 700px)">
-  <link rel="stylesheet" href="style.css?v=20261213-public8">
+  <link rel="preload" as="image" href="pages/page1.jpg?v=20261213-public10" fetchpriority="high" media="(min-width: 701px)">
+  <link rel="preload" as="image" href="mobile-pages/page1.webp?v=20261213-public10" fetchpriority="high" media="(max-width: 700px)">
+  <link rel="stylesheet" href="style.css?v=20261213-public10">
 
   <script defer src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script defer src="script.js?v=20261213-public8"></script>
+  <script defer src="script.js?v=20261213-public10"></script>
 </head>
 
 <body>
@@ -315,7 +315,7 @@
           <p class="eyebrow">CREATE YOUR WEDDING PACKAGE</p>
           <h2 id="packageBuilderTitle">Build your perfect celebration</h2>
           <p id="packageBuilderIntro">
-            Choose your entertainment and favourite extras, then request a personalised quotation.
+            Choose your wedding day, entertainment and favourite extras, then request a personalised quotation.
           </p>
           <div class="package-mobile-live-total" id="packageMobileLiveTotal" hidden><span>Your selections</span><strong id="packageMobileTotalValue" aria-live="polite">0 selected</strong></div>
         </div>
@@ -334,9 +334,42 @@
         <div class="package-builder-choices">
           
 
-          <section class="package-builder-section" aria-labelledby="mainPackageHeading">
+          <section class="package-builder-section" aria-labelledby="publicWeddingDayHeading">
             <div class="package-builder-section-heading">
               <span class="package-builder-step">1</span>
+              <div>
+                <h3 id="publicWeddingDayHeading">When is your wedding?</h3>
+                <p>Select the day of your wedding celebration, or choose date not yet confirmed.</p>
+              </div>
+            </div>
+            <div class="package-choice-grid public-wedding-day-grid" role="group" aria-labelledby="publicWeddingDayHeading">
+              <label class="package-choice-card">
+                <input type="radio" name="publicWeddingDay" value="thursday-sunday" data-label="Thursday – Sunday (including bank holidays)">
+                <span class="package-choice-card-body">
+                  <strong>Thursday – Sunday (including bank holidays)</strong>
+                  <small>Also includes bank holidays falling Monday to Wednesday</small>
+                </span>
+              </label>
+              <label class="package-choice-card">
+                <input type="radio" name="publicWeddingDay" value="monday-wednesday" data-label="Monday – Wednesday (excluding bank holidays)">
+                <span class="package-choice-card-body">
+                  <strong>Monday – Wednesday (excluding bank holidays)</strong>
+                  <small>Midweek wedding</small>
+                </span>
+              </label>
+              <label class="package-choice-card">
+                <input type="radio" name="publicWeddingDay" value="not-confirmed" data-label="Date not yet confirmed">
+                <span class="package-choice-card-body">
+                  <strong>Date not yet confirmed</strong>
+                  <small>Still planning your wedding</small>
+                </span>
+              </label>
+            </div>
+          </section>
+
+          <section class="package-builder-section" aria-labelledby="mainPackageHeading">
+            <div class="package-builder-section-heading">
+              <span class="package-builder-step">2</span>
               <div>
                 <h3 id="mainPackageHeading">Choose your main package</h3>
                 <p>Select one package to start building your celebration.</p>
@@ -391,7 +424,7 @@
 
           <section class="package-builder-section" aria-labelledby="extrasHeading">
             <div class="package-builder-section-heading">
-              <span class="package-builder-step">2</span>
+              <span class="package-builder-step">3</span>
               <div>
                 <h3 id="extrasHeading">Add your extras</h3>
                 <p>Pick as many as you like. You can change them at any time.</p>
@@ -516,7 +549,7 @@
 
           <section class="package-builder-section" aria-labelledby="premiumHeading">
             <div class="package-builder-section-heading">
-              <span class="package-builder-step">3</span>
+              <span class="package-builder-step">4</span>
               <div>
                 <h3 id="premiumHeading">Add something extra special</h3>
                 <p>Choose any special experiences you would love to include. Availability will be confirmed with your enquiry.</p>
@@ -572,6 +605,7 @@
           <div class="package-summary-inner">
             <p class="eyebrow">YOUR PERSONALISED PACKAGE</p>
             <h3 id="packageSummaryTitle">Your wedding entertainment</h3>
+            <p class="public-wedding-day-summary" id="publicWeddingDaySummary" aria-live="polite">Wedding day: Not yet confirmed</p>
             <div id="packageSummaryEmpty" class="package-summary-empty">Start by choosing your main package.</div>
             <ul id="packageSummaryItems" class="package-summary-items" aria-live="polite"></ul>
             <p class="package-summary-note">No obligation to book. Tell me your wedding date and venue for a personalised quotation. Travel is included within 30 miles of Keswick; any additional travel costs, availability and booking details will be confirmed before booking.</p>
